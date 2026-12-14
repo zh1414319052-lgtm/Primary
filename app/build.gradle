@@ -1,24 +1,105 @@
 apply plugin: 'com.android.application'
 
-android {
-    compileSdkVersion 28
-    buildToolsVersion '27.0.3'
-    defaultConfig {
-        applicationId "com.quaap.primary"
-        minSdkVersion 19
-        targetSdkVersion 28
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
 
+def envStoreFile = System.getenv("HAOKE_STORE_FILE")
+def envKeyAlias = System.getenv("HAOKE_KEY_ALIAS")
+def envStorePass = System.getenv("HAOKE_STORE_PASS")
+def envKeyPass = System.getenv("HAOKE_KEY_PASS")
+def hasEnvSigning = envStoreFile != null && !envStoreFile.trim().isEmpty() &&
+        envKeyAlias != null && !envKeyAlias.trim().isEmpty() &&
+        envStorePass != null && !envStorePass.isEmpty() &&
+        envKeyPass != null && !envKeyPass.isEmpty()
+
+android {
+    namespace 'com.quaap.primary'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
     }
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+
+    defaultConfig {
+        applicationId "com.quaap.primary.haoke"
+        minSdk 21
+        targetSdk 35
+        versionCode 30301
+        versionName "0.3.3-haoke.1"
+        vectorDrawables.useSupportLibrary = true
+
+        resourceConfigurations += [
+            "en",
+            "zh", "zh-rCN", "zh-rTW", "zh-rHK", "zh-rSG", "zh-rMO",
+            "b+zh+Hans", "b+zh+Hant"
+        ]
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    signingConfigs {
+        releaseConfig {
+            if (hasEnvSigning) {
+                storeFile file(envStoreFile)
+                keyAlias envKeyAlias
+                storePassword envStorePass
+                keyPassword envKeyPass
+            } else if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties["storeFile"])
+                keyAlias keystoreProperties["keyAlias"]
+                storePassword keystoreProperties["storePassword"]
+                keyPassword keystoreProperties["keyPassword"]
+            }
         }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        qa {
+            initWith debug
+            applicationIdSuffix ".qa"
+            versionNameSuffix "-qa"
+            minifyEnabled false
+            matchingFallbacks = ['debug', 'release']
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasEnvSigning || keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.releaseConfig
+            }
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
     }
 }
 
 dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.preference:preference:1.2.0'
 
-    implementation 'com.android.support:appcompat-v7:28.0.0-rc01'
+    testImplementation 'junit:junit:4.13.2'
+}
 
+gradle.projectsEvaluated {
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
+    }
 }

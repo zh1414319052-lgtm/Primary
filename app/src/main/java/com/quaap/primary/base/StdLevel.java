@@ -28,12 +28,16 @@ public abstract class StdLevel extends Level {
         this.mInputMode = mInputMode;
     }
 
-
     public InputMode getInputMode() {
         return mInputMode;
     }
 
-    protected String getInputModeString(Context context) {
-        return getInputMode() == InputMode.Buttons ? context.getString(R.string.disp_buttons) : context.getString(R.string.disp_input);
+    public String getInputModeString(Context context) {
+        if (mInputMode == InputMode.Buttons) {
+            return context.getString(R.string.disp_buttons);
+        } else if (mInputMode == InputMode.Input) {
+            return context.getString(R.string.disp_input);
+        }
+        return context.getString(R.string.disp_sort);
     }
 }

@@ -1,22 +1,20 @@
 package com.quaap.primary.base;
 
-
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.support.v7.app.ActionBar;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
 
 import com.quaap.primary.R;
 import com.quaap.primary.base.component.InputMode;
 import com.quaap.primary.base.component.Keyboard;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -24,6 +22,7 @@ import java.util.TimerTask;
  * Created by tom on 12/28/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (safe timer cleanup & responsive top-HUD layout).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,8 +35,6 @@ import java.util.TimerTask;
  * GNU General Public License for more details.
  */
 public abstract class StdGameActivity extends SubjectBaseActivity {
-
-    // Things here are common to game activities which want ot use the standard layout.
 
     private final int mProblemView;
 
@@ -59,95 +56,51 @@ public abstract class StdGameActivity extends SubjectBaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ViewGroup probarea = findViewById(R.id.problem_area);
-
-        LayoutInflater.from(this).inflate(mProblemView, probarea);
-
+        if (probarea != null) {
+            LayoutInflater.from(this).inflate(mProblemView, probarea);
+        }
     }
 
     @Override
     protected void onPause() {
-
-
         cancelHint();
-
         if (timer != null) {
             timer.cancel();
             timer.purge();
             timer = null;
         }
-
         super.onPause();
     }
 
     @Override
     protected void onResume() {
-        super.onResume();
         timer = new Timer();
-
-
-
+        super.onResume();
     }
 
     @Override
-    public void onConfigurationChanged(Configuration newConfig) {
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-
-        GridLayout answerarea = findViewById(R.id.answer_area);
-        LinearLayout centercol = findViewById(R.id.centercol);
         ActionBar actionBar = getSupportActionBar();
-        if (isLandscape()) {
-
-            //answerarea.setOrientation(GridLayout.VERTICAL);
-            setColumnCount(answerarea,2);
-
-            centercol.setOrientation(LinearLayout.HORIZONTAL);
-
-            if (actionBar != null) {
+        if (actionBar != null) {
+            if (isLandscape()) {
                 actionBar.hide();
-            }
-        } else {
-            //answerarea.setOrientation(GridLayout.VERTICAL);
-
-
-            setColumnCount(answerarea,1);
-
-            centercol.setOrientation(LinearLayout.VERTICAL);
-
-            if (actionBar != null) {
+            } else {
                 actionBar.show();
             }
-
-        }
-
-    }
-
-    private void setColumnCount(GridLayout answerarea, int count) {
-        List<View> kids = new ArrayList<>();
-        for(int i = 0; i< answerarea.getChildCount(); i++) {
-            kids.add(answerarea.getChildAt(i));
-        }
-        answerarea.removeAllViews();
-
-        answerarea.setColumnCount(count);
-
-        for (View k: kids) {
-            k.setLayoutParams(new GridLayout.LayoutParams());
-            answerarea.addView(k);
         }
     }
 
     @Override
     protected void onSetStatus(String text) {
         final TextView status = findViewById(R.id.txtstatus);
-        status.setText(text);
-
+        if (status != null) {
+            status.setText(text);
+        }
     }
-
 
     @Override
     protected void onShowLevel() {
-
-
         if (((StdLevel) getLevel()).getInputMode() == InputMode.Buttons) {
             showHint = false;
         } else {
@@ -158,19 +111,18 @@ public abstract class StdGameActivity extends SubjectBaseActivity {
 
     @Override
     protected void onBeforeShowProb() {
-        View problem_area = findViewById(R.id.problem_area);
-        problem_area.setVisibility(View.INVISIBLE);
-        View answer_area = findViewById(R.id.answer_area);
-        answer_area.setVisibility(View.INVISIBLE);
+        View problemArea = findViewById(R.id.problem_area);
+        if (problemArea != null) problemArea.setVisibility(View.INVISIBLE);
+        View answerArea = findViewById(R.id.answer_area);
+        if (answerArea != null) answerArea.setVisibility(View.INVISIBLE);
     }
-
 
     @Override
     protected void onAfterShowProb() {
-        View problem_area = findViewById(R.id.problem_area);
-        problem_area.setVisibility(View.VISIBLE);
-        View answer_area = findViewById(R.id.answer_area);
-        answer_area.setVisibility(View.VISIBLE);
+        View problemArea = findViewById(R.id.problem_area);
+        if (problemArea != null) problemArea.setVisibility(View.VISIBLE);
+        View answerArea = findViewById(R.id.answer_area);
+        if (answerArea != null) answerArea.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -180,39 +132,36 @@ public abstract class StdGameActivity extends SubjectBaseActivity {
     }
 
     protected ViewGroup getKeysArea() {
-        return (ViewGroup) findViewById(R.id.keypad_area);
+        return findViewById(R.id.keypad_area);
     }
 
     protected GridLayout getAnswerArea() {
-        return (GridLayout) findViewById(R.id.answer_area);
+        return findViewById(R.id.answer_area);
     }
 
-
     protected void startHint(int difficultyFactor) {
-        startHint(BASE_HINT_TIME + 1000*difficultyFactor, BASE_HINT_REPEAT_TIME + 250*difficultyFactor);
-
+        startHint(BASE_HINT_TIME + 1000 * difficultyFactor, BASE_HINT_REPEAT_TIME + 250 * difficultyFactor);
     }
 
     private void startHint(int firstHintDelayMillis, int repeatHintDelaysMillis) {
-
         cancelHint();
-
         if (showHint) {
             hintTick = 0;
             hinttask = new TimerTask() {
                 @Override
                 public void run() {
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            onPerformHint(hintTick++);
-                        }
+                    handler.post(() -> {
+                        if (!isActivityActive()) return;
+                        onPerformHint(hintTick++);
                     });
                 }
             };
-
-            if (timer!=null) {
-                timer.scheduleAtFixedRate(hinttask, firstHintDelayMillis, repeatHintDelaysMillis);
+            Timer activeTimer = timer;
+            if (activeTimer != null) {
+                try {
+                    activeTimer.scheduleAtFixedRate(hinttask, firstHintDelayMillis, repeatHintDelaysMillis);
+                } catch (IllegalStateException ignored) {
+                }
             }
         }
     }
@@ -222,8 +171,7 @@ public abstract class StdGameActivity extends SubjectBaseActivity {
     }
 
     protected void onPerformHint(int hintTick) {
-        //override to do something.
-        if (hintTick==0) {
+        if (hintTick == 0 && getSoundEffects() != null) {
             getSoundEffects().playHighClick();
         }
     }

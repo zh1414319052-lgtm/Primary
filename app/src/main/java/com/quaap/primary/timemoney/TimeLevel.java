@@ -10,6 +10,7 @@ import com.quaap.primary.base.component.InputMode;
  * Created by tom on 1/4/17.
  * <p>
  * Copyright (C) 2017  tom
+ * Modified 2026 for Haoke Community Edition (localized short description).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,6 +32,7 @@ public class TimeLevel extends StdLevel {
         One(R.string.min_gran_one);
 
         private final int mResId;
+
         MinuteGranularity(int resId) {
             mResId = resId;
         }
@@ -39,14 +41,14 @@ public class TimeLevel extends StdLevel {
             return context.getString(mResId);
         }
     }
-    //public enum SecondGranularity {Minute, Half, Quarter, Five, One}
 
     private final MinuteGranularity mMinuteGranularity;
-
     private final boolean mFuzzy;
+
     public TimeLevel(int subjectkey, MinuteGranularity minGran, int rounds, InputMode inputMode) {
         this(subjectkey, minGran, rounds, inputMode, false);
     }
+
     public TimeLevel(int subjectkey, MinuteGranularity minGran, int rounds, InputMode inputMode, boolean useFuzzy) {
         super(subjectkey, rounds, inputMode);
         mMinuteGranularity = minGran;
@@ -63,11 +65,11 @@ public class TimeLevel extends StdLevel {
 
     @Override
     public String getDescription(Context context) {
-        return mMinuteGranularity.getString(context) + ". "  + getInputModeString(context);
+        return mMinuteGranularity.getString(context);
     }
 
     @Override
     public String getShortDescription(Context context) {
-        return mMinuteGranularity.toString();
+        return mMinuteGranularity.getString(context);
     }
 }

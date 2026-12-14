@@ -1,17 +1,24 @@
 package com.quaap.primary.base;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.support.annotation.NonNull;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AppCompatActivity;
+import android.content.res.Configuration;
+import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.Toast;
+import android.view.View;
 
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.AboutActivity;
 import com.quaap.primary.R;
 import com.quaap.primary.ScoresActivity;
@@ -21,6 +28,7 @@ import com.quaap.primary.SettingsActivity;
  * Created by tom on 12/29/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (primary-language wrapping, Edge-to-Edge insets, Material Toolbar, single-instance menu nav).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -35,74 +43,104 @@ import com.quaap.primary.SettingsActivity;
 @SuppressLint("Registered")
 public class CommonBaseActivity extends AppCompatActivity {
 
-    // Things here are common to ALL activities.
+    private String mAppliedLangTag;
 
-    private static final int REQUEST_WRITE_EXTERNAL_STORAGE = 121;
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        mAppliedLangTag = AppLocaleHelper.resolveCurrentTargetTag();
+        super.attachBaseContext(AppLocaleHelper.wrapContext(newBase));
+    }
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        AppLocaleHelper.syncApplicationLocale(this);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        updateSystemBarAppearance();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String currentTag = AppLocaleHelper.resolveCurrentTargetTag();
+        if (mAppliedLangTag != null && !mAppliedLangTag.equals(currentTag)) {
+            mAppliedLangTag = currentTag;
+            recreate();
+        }
+    }
+
+    private void updateSystemBarAppearance() {
+        int nightFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean isDark = nightFlags == Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(!isDark);
+            controller.setAppearanceLightNavigationBars(!isDark);
+        }
+    }
+
+    protected void setupToolbarAndInsets(View rootView, @Nullable MaterialToolbar toolbar, boolean showBack) {
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            ActionBar ab = getSupportActionBar();
+            if (ab != null) {
+                ab.setDisplayHomeAsUpEnabled(showBack);
+            }
+            if (showBack) {
+                toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+            }
+        }
+        if (rootView != null) {
+            final int origL = rootView.getPaddingLeft();
+            final int origT = rootView.getPaddingTop();
+            final int origR = rootView.getPaddingRight();
+            final int origB = rootView.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+                v.setPadding(origL + bars.left, origT + bars.top, origR + bars.right, origB + bars.bottom);
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(rootView);
+        }
+    }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         super.onCreateOptionsMenu(menu);
-        // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.main_menu, menu);
-
+        if (this instanceof ScoresActivity) {
+            MenuItem m = menu.findItem(R.id.menu_scores);
+            if (m != null) m.setVisible(false);
+        } else if (this instanceof SettingsActivity) {
+            MenuItem m = menu.findItem(R.id.menu_settings);
+            if (m != null) m.setVisible(false);
+        } else if (this instanceof AboutActivity) {
+            MenuItem m = menu.findItem(R.id.menu_about);
+            if (m != null) m.setVisible(false);
+        }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-
+        if (id == android.R.id.home) {
+            getOnBackPressedDispatcher().onBackPressed();
+            return true;
+        }
         Intent intent = null;
-        switch (id) {
-            case R.id.menu_about:
-                intent = new Intent(this, AboutActivity.class);
-                break;
-            case R.id.menu_scores:
-                intent = new Intent(this, ScoresActivity.class);
-                break;
-            case R.id.menu_settings:
-                intent = new Intent(this, SettingsActivity.class);
-                break;
+        if (id == R.id.menu_about && !(this instanceof AboutActivity)) {
+            intent = new Intent(this, AboutActivity.class);
+        } else if (id == R.id.menu_scores && !(this instanceof ScoresActivity)) {
+            intent = new Intent(this, ScoresActivity.class);
+        } else if (id == R.id.menu_settings && !(this instanceof SettingsActivity)) {
+            intent = new Intent(this, SettingsActivity.class);
         }
         if (intent != null) {
-
-            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-            intent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             startActivity(intent);
+            return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-
-    boolean hasStorageAccess() {
-        return ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-    }
-
-
-    protected void checkStorageAccess() {
-        boolean beendenied = getSharedPreferences(this.getClass().getName(), MODE_PRIVATE).getBoolean("denied", false);
-        if (!beendenied && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    REQUEST_WRITE_EXTERNAL_STORAGE);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        switch (requestCode) {
-            case REQUEST_WRITE_EXTERNAL_STORAGE: {
-                // If request is cancelled, the result arrays are empty.
-                if (grantResults.length > 0
-                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-
-                    Toast.makeText(this, R.string.write_perms_granted, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(this, R.string.write_perms_denied, Toast.LENGTH_LONG).show();
-                    getSharedPreferences(this.getClass().getName(), MODE_PRIVATE).edit().putBoolean("denied", true).apply();
-                }
-            }
-        }
     }
 }

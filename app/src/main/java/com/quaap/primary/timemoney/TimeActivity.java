@@ -4,11 +4,12 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Point;
-import android.support.annotation.NonNull;
-import android.util.Log;
+import android.graphics.Typeface;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.quaap.primary.R;
 import com.quaap.primary.base.StdGameActivity;
@@ -17,15 +18,16 @@ import com.quaap.primary.base.component.InputMode;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * Created by tom on 1/4/17.
  * <p>
  * Copyright (C) 2017  tom
+ * Modified 2026 for Haoke Community Edition (anti-aliased high-DPI clock rendering, localized ZH/EN fuzzy time templates, safe distractor loop & trimmed time matching).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -37,69 +39,64 @@ import java.util.TreeSet;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-public class TimeActivity extends StdGameActivity implements SubjectBaseActivity.AnswerGivenListener, SubjectBaseActivity.AnswerTypedListener {
+public class TimeActivity extends StdGameActivity implements SubjectBaseActivity.AnswerGivenListener<String>, SubjectBaseActivity.AnswerTypedListener {
 
-    private int mClockwidth = 300;
+    private int mClockwidth = 480;
     private int mHour;
     private int mMinute;
 
     public TimeActivity() {
         super(R.layout.std_time_prob);
-
     }
 
     @Override
     protected void onPause() {
+        if (!isLevelCompletedPending() && mHour > 0) {
+            saveLevelValue("mHour", mHour);
+            saveLevelValue("mMinute", mMinute);
+        }
         super.onPause();
-        saveLevelValue("mHour", mHour);
-        saveLevelValue("mMinute", mMinute);
     }
 
     @Override
     protected void onResume() {
-        super.onResume();
         Point ss = getScreenSize();
-        mClockwidth = Math.min(ss.x, ss.y)/2;
-
+        mClockwidth = Math.max(dpToPx(180), Math.min(dpToPx(260), Math.min(ss.x, ss.y) * 58 / 100));
         if (isLandscape()) {
-            mClockwidth *=.8;
-            TimeLevel level = (TimeLevel)getLevel();
-            if (level.getInputMode() == InputMode.Input) {
-                LinearLayout meta_center = findViewById(R.id.meta_center);
-                meta_center.setOrientation(LinearLayout.HORIZONTAL);
-            }
+            mClockwidth = Math.max(dpToPx(150), (int) (mClockwidth * 0.78f));
         }
-        addToNumpadKeyMap(".",":");
+        addToNumpadKeyMap(".", ":");
         setMaxSeenSize(12);
-
+        super.onResume();
     }
-
 
     @Override
     protected void onShowLevel() {
         super.onShowLevel();
         clearSeenProblem();
-        TimeLevel level = (TimeLevel)getLevel();
-        if (level.useFuzzy() && level.getMinuteGranularity()== TimeLevel.MinuteGranularity.One) {
-            TextView t = findViewById(R.id.txt_time_header);
-            t.setText(R.string.fuzzy_closest_message);
+        TimeLevel level = (TimeLevel) getLevel();
+        TextView t = findViewById(R.id.txt_time_header);
+        if (t != null) {
+            if (level.useFuzzy() && level.getMinuteGranularity() == TimeLevel.MinuteGranularity.One) {
+                t.setText(R.string.fuzzy_closest_message);
+            } else {
+                t.setText(R.string.what_time_is_it);
+            }
         }
 
-        int fac = level.getMinuteGranularity().ordinal() + 1 + (level.useFuzzy()?1:0);
+        int fac = level.getMinuteGranularity().ordinal() + 1 + (level.useFuzzy() ? 1 : 0);
         if (level.getInputMode() == InputMode.Buttons) {
-
-            setFasttimes(600 + 250*fac, 800 + 250*fac, 1100 + 225*fac);
+            setFasttimes(600 + 250 * fac, 800 + 250 * fac, 1100 + 225 * fac);
         } else {
-            setFasttimes(1000 + 250*fac, 1300 + 250*fac, 1500 + 275*fac);
+            setFasttimes(1000 + 250 * fac, 1300 + 250 * fac, 1500 + 275 * fac);
         }
-
     }
 
     @Override
     protected void onShowProbImpl() {
         mHour = getSavedLevelValue("mHour", -1);
         mMinute = getSavedLevelValue("mMinute", -1);
-        if (mMinute ==-1 || mHour ==-1 ) {
+        if (mMinute == -1 || mHour == -1) {
             int tries = 0;
             do {
                 mHour = getRand(1, 12);
@@ -110,207 +107,171 @@ public class TimeActivity extends StdGameActivity implements SubjectBaseActivity
             deleteSavedLevelValue("mMinute");
         }
 
-        TimeLevel level = (TimeLevel)getLevel();
+        TimeLevel level = (TimeLevel) getLevel();
         Bitmap bitmap = getClockBitmap(mHour, mMinute);
 
         ImageView timeimage = findViewById(R.id.timeimage);
         timeimage.setImageBitmap(bitmap);
 
-        List<String> answers = getAnswers(level);
-
-        Collections.shuffle(answers);
-
-        if (level.getInputMode()== InputMode.Buttons) {
+        if (level.getInputMode() == InputMode.Buttons) {
+            List<String> answers = getAnswers(level);
+            Collections.shuffle(answers);
             makeChoiceButtons(getAnswerArea(), answers, this);
-        } else if (level.getInputMode()== InputMode.Input) {
+        } else if (level.getInputMode() == InputMode.Input) {
             makeInputBox(getAnswerArea(), getKeysArea(), this, INPUTTYPE_TIME, 3, 0);
-            startHint(level.getLevelNum()+1);
+            startHint(level.getLevelNum() + 1);
         }
         TextView timeHint = findViewById(R.id.timeHint);
         timeHint.setText("");
-
     }
 
     @NonNull
     private List<String> getAnswers(TimeLevel level) {
-        Set<String> answerset = new TreeSet<>();
-        answerset.add(formatTime(mHour,mMinute));
+        Set<String> answerset = new LinkedHashSet<>();
+        answerset.add(formatTime(mHour, mMinute));
 
         int mindiff = 8;
-        do {
-            int thour = getRand(1,12);
+        int guard = 0;
+        while (answerset.size() < 4 && guard++ < 120) {
+            int thour = getRand(1, 12);
             int tminute = getMinutes();
-            if (getRand(10)>8 && mHour<12) {
+            if (getRand(10) > 8 && mHour < 12) {
                 thour = mHour + 1;
                 tminute = mMinute;
-            } else if (getRand(10)>7 && mHour>1) {
+            } else if (getRand(10) > 7 && mHour > 1) {
                 thour = mHour - 1;
                 tminute = mMinute;
-            } else if (getRand(10)>5) {
+            } else if (getRand(10) > 5) {
                 int t = mHour;
-                if (mMinute==0) {
+                if (mMinute == 0) {
                     thour = 12;
                 } else {
-                    thour = (mMinute+5) / 5;
+                    thour = Math.max(1, Math.min(12, (mMinute + 5) / 5));
                 }
-                if (level.getMinuteGranularity()!= TimeLevel.MinuteGranularity.Hour) {
-                    tminute = (t-1) * 5;
+                if (level.getMinuteGranularity() != TimeLevel.MinuteGranularity.Hour) {
+                    tminute = (t - 1) * 5;
                 }
-            } else if (getRand(10)>6 && (
-                       level.getMinuteGranularity()== TimeLevel.MinuteGranularity.Five
-                    || level.getMinuteGranularity()== TimeLevel.MinuteGranularity.One)) {
+            } else if (getRand(10) > 6 && (
+                    level.getMinuteGranularity() == TimeLevel.MinuteGranularity.Five
+                            || level.getMinuteGranularity() == TimeLevel.MinuteGranularity.One)) {
                 thour = mHour;
-                if (mMinute<60-mindiff*2 && getRand(10)>5) {
-                    tminute = mMinute + getRand(mindiff, mindiff*2);
-
-                } else if (mMinute>mindiff*2 && getRand(10)>5) {
-                    tminute = mMinute - getRand(mindiff, mindiff*2);
+                if (mMinute < 60 - mindiff * 2 && getRand(10) > 5) {
+                    tminute = mMinute + getRand(mindiff, mindiff * 2);
+                } else if (mMinute > mindiff * 2 && getRand(10) > 5) {
+                    tminute = mMinute - getRand(mindiff, mindiff * 2);
                 }
             }
-            if (!(thour == mHour && Math.abs(tminute - mMinute)<mindiff) ) {
-                answerset.add(formatTime(thour,tminute));
+            if (!(thour == mHour && Math.abs(tminute - mMinute) < mindiff)) {
+                answerset.add(formatTime(thour, tminute));
             }
-        } while (answerset.size()<4);
+        }
+
+        // Deterministic fallback if fuzzy rounding collapses random options
+        for (int dh = 1; answerset.size() < 4 && dh <= 11; dh++) {
+            int fh = ((mHour - 1 + dh) % 12) + 1;
+            answerset.add(formatTime(fh, mMinute));
+        }
 
         return new ArrayList<>(answerset);
     }
 
-    private String makeFuzzyTime(String time) {
-
-        String fuzzytime = "";
-        String [] tparts = time.split(":");
-        int hour = Integer.parseInt(tparts[0]);
-        int min = Integer.parseInt(tparts[1]);
-
-        int disphour = hour;
-        int dispmin = min;
-
-        boolean noMins = false;
-        String befaft = "";
-        if (min <= 27) {
-            befaft = getString(R.string.fuzzy_after);
-            disphour = hour;
-            dispmin = min;
-        } else if (min >= 33) {
-            befaft = getString(R.string.fuzzy_till);
-            disphour = hour==12 ? 1 : hour+1;
-            dispmin = 60 - min;
-
-        } else {
-            befaft = getString(R.string.fuzzy_half_past);
-            noMins = true;
+    private String makeFuzzyTime(int hour, int min) {
+        if (min <= 2) {
+            return getString(R.string.fuzzy_fmt_oclock, hour);
         }
-        if (min >3 && min<57) {
-            for (int t = 5; t < 31; t += 5) {
-                if (Math.abs(dispmin - t) <= 2) {
-                    if (!noMins) {
-                        if (t==15 || t==45) {
-                            fuzzytime = getString(R.string.fuzzy_quarter);
-                        } else {
-                            fuzzytime = t + "";
-                        }
-                    }
-                    fuzzytime += befaft + disphour;
-                    break;
-                }
+        if (min >= 58) {
+            int nextHour = (hour == 12) ? 1 : (hour + 1);
+            return getString(R.string.fuzzy_fmt_oclock, nextHour);
+        }
+        if (min >= 28 && min <= 32) {
+            return getString(R.string.fuzzy_fmt_half_past, hour);
+        }
+        if (min < 28) {
+            int rounded = Math.max(5, Math.min(25, ((min + 2) / 5) * 5));
+            if (rounded == 15) {
+                return getString(R.string.fuzzy_fmt_quarter_after, hour);
             }
+            return getString(R.string.fuzzy_fmt_min_after, rounded, hour);
         } else {
-            fuzzytime = disphour + getString(R.string.fuzzy_o_clock);
+            int nextHour = (hour == 12) ? 1 : (hour + 1);
+            int rem = 60 - min;
+            int rounded = Math.max(5, Math.min(25, ((rem + 2) / 5) * 5));
+            if (rounded == 15) {
+                return getString(R.string.fuzzy_fmt_quarter_till, nextHour);
+            }
+            return getString(R.string.fuzzy_fmt_min_till, rounded, nextHour);
         }
-
-        if (fuzzytime.length() == 0) {
-            Log.d("Timeact", "zero length for " + time);
-            fuzzytime = "0";
-        }
-        return fuzzytime;
     }
 
     @Override
     protected void onPerformHint(int hintTick) {
-        String time = formatTime(mHour,mMinute);
-        if (hintTick <time.length()) {
+        String time = formatTime(mHour, mMinute);
+        if (hintTick < time.length()) {
             TextView timeHint = findViewById(R.id.timeHint);
-            timeHint.setText(time.substring(0, hintTick+1));
+            timeHint.setText(getString(R.string.hint_label, time.substring(0, hintTick + 1)));
         }
         super.onPerformHint(hintTick);
     }
 
     private int getMinutes() {
-        int tminute;
-        switch ( ((TimeLevel)getLevel()).getMinuteGranularity() ) {
+        switch (((TimeLevel) getLevel()).getMinuteGranularity()) {
             case Hour:
-                tminute = 0;
-                break;
+                return 0;
             case Half:
-                tminute = getRand(1)*30;
-                break;
+                return getRand(1) * 30;
             case Quarter:
-                tminute = getRand(1,3)*15;
-                break;
+                return getRand(1, 3) * 15;
             case Five:
-                tminute = getRand(1,11)*5;
-                break;
+                return getRand(1, 11) * 5;
             case One:
             default:
-                tminute = getRand(1,59);
-                break;
+                return getRand(1, 59);
         }
-        return tminute;
     }
-
 
     @Override
     public boolean onAnswerTyped(String answer) {
+        if (answer == null || answer.trim().isEmpty()) {
+            return false;
+        }
         return onAnswerGiven(answer);
     }
 
+    public static String normalizeTypedTime(String raw) {
+        if (raw == null) return "";
+        String trimmed = raw.trim().replaceFirst("^0+(?=\\d)", "");
+        return trimmed.replaceFirst(":00$", "").replaceFirst(":00$", "");
+    }
+
     @Override
-    public boolean onAnswerGiven(Object answer) {
+    public boolean onAnswerGiven(String answer) {
+        String ranswer = formatTime(mHour, mMinute);
+        String uanswer = answer != null ? answer.trim() : "";
 
-
-        String ranswer = formatTime(mHour,mMinute);
-        String uanswer = ((String)answer);
-
-        //Allow user to just type 9 instead of 9:00
-        //I might add seconds later, the double replace doesn't hurt now.
-        String ranswer2 = ranswer.replaceFirst(":00$","").replaceFirst(":00$","");
-        String uanswer2 = uanswer.replaceFirst(":00$","").replaceFirst(":00$","");
-
-        boolean isright = ranswer2.equals(uanswer2);
+        TimeLevel level = (TimeLevel) getLevel();
+        boolean isright;
+        if (level.useFuzzy()) {
+            isright = ranswer.equals(uanswer);
+        } else {
+            isright = normalizeTypedTime(ranswer).equals(normalizeTypedTime(uanswer));
+        }
 
         answerDone(isright, ranswer, ranswer, uanswer);
         return isright;
     }
 
-    /**
-     *  Calculate the points from the current problem
-     *  By default this is based on simply the level number.
-     *
-     *  Override this in each activity.
-     *
-     *  Range, in general:
-     *    difficulty 1:   1 - 50
-     *    difficulty 2:   up to 100
-     *    difficulty 3:   up to 200
-     *    difficulty 4:   up to 500
-     *    difficulty 5:   up to 1000
-     *
-     * @return the points for the current problem
-     */
     @Override
     protected int onCalculatePoints() {
-
-        TimeLevel level = (TimeLevel)getLevel();
-        return super.onCalculatePoints() * 50 * (level.getMinuteGranularity().ordinal()+1);
+        TimeLevel level = (TimeLevel) getLevel();
+        return super.onCalculatePoints() * 50 * (level.getMinuteGranularity().ordinal() + 1);
     }
 
     private String formatTime(int hour, int minute) {
-        String time = String.format(Locale.getDefault(),"%d:%02d", hour, minute);
-        TimeLevel level = (TimeLevel)getLevel();
+        TimeLevel level = (TimeLevel) getLevel();
         if (level.useFuzzy()) {
-            time = makeFuzzyTime(time);
+            return makeFuzzyTime(hour, minute);
         }
-        return time;
+        return String.format(Locale.US, "%d:%02d", hour, minute);
     }
 
     private Bitmap getClockBitmap(int hour, int minute) {
@@ -318,90 +279,108 @@ public class TimeActivity extends StdGameActivity implements SubjectBaseActivity
     }
 
     private Bitmap getClockBitmap(int hour, int minute, int second) {
-        Paint black = new Paint();
-        black.setARGB(255,0,0,0);
-        black.setStrokeWidth(mClockwidth /60);
-        black.setStyle(Paint.Style.STROKE);
+        int size = Math.max(200, mClockwidth);
+        float centerX = size / 2f;
+        float centerY = size / 2f;
+        float radius = size / 2f - size * 0.04f;
 
-        Paint hourColor = new Paint();
-        hourColor.setARGB(255,0,0,200);
-        hourColor.setStrokeWidth(mClockwidth /40);
-        hourColor.setStyle(Paint.Style.STROKE);
+        Paint facePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        facePaint.setColor(ContextCompat.getColor(this, R.color.clock_face));
+        facePaint.setStyle(Paint.Style.FILL);
 
+        Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        rimPaint.setColor(ContextCompat.getColor(this, R.color.clock_rim));
+        rimPaint.setStrokeWidth(Math.max(4f, size / 65f));
+        rimPaint.setStyle(Paint.Style.STROKE);
 
-        //System.out.println(mClockwidth);
-        Paint hourColorThin = new Paint(hourColor);
-        hourColorThin.setStrokeWidth(3);
-        hourColorThin.setTextSize(Math.min(28, mClockwidth/8));
-        hourColorThin.setTextAlign(Paint.Align.CENTER);
+        Paint hourHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        hourHandPaint.setColor(ContextCompat.getColor(this, R.color.clock_hour_hand));
+        hourHandPaint.setStrokeWidth(Math.max(6f, size / 34f));
+        hourHandPaint.setStrokeCap(Paint.Cap.ROUND);
+        hourHandPaint.setStyle(Paint.Style.STROKE);
 
-        Paint minuteColor = new Paint();
-        minuteColor.setARGB(255,0,200,0);
-        minuteColor.setStrokeWidth(mClockwidth /52);
-        minuteColor.setStyle(Paint.Style.STROKE);
+        Paint minuteHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        minuteHandPaint.setColor(ContextCompat.getColor(this, R.color.clock_minute_hand));
+        minuteHandPaint.setStrokeWidth(Math.max(4.5f, size / 48f));
+        minuteHandPaint.setStrokeCap(Paint.Cap.ROUND);
+        minuteHandPaint.setStyle(Paint.Style.STROKE);
 
-        Paint minuteColorThin = new Paint(minuteColor);
-        minuteColorThin.setStrokeWidth(3);
+        Paint majorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        majorTickPaint.setColor(ContextCompat.getColor(this, R.color.clock_rim));
+        majorTickPaint.setStrokeWidth(Math.max(3f, size / 110f));
+        majorTickPaint.setStrokeCap(Paint.Cap.ROUND);
 
+        Paint minorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        minorTickPaint.setColor(ContextCompat.getColor(this, R.color.clock_tick_minor));
+        minorTickPaint.setStrokeWidth(Math.max(1.5f, size / 200f));
+        minorTickPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        Paint secondColor = new Paint();
-        secondColor.setARGB(255,180,0,64);
-        secondColor.setStrokeWidth(2);
-        secondColor.setStyle(Paint.Style.STROKE);
+        Paint numberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        numberPaint.setColor(ContextCompat.getColor(this, R.color.clock_text));
+        numberPaint.setTextSize(size * 0.105f);
+        numberPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        numberPaint.setTextAlign(Paint.Align.CENTER);
+        Paint.FontMetrics fm = numberPaint.getFontMetrics();
+        float textCenterOffset = -(fm.ascent + fm.descent) / 2f;
 
-        int centerX = mClockwidth /2;
-        int centerY = mClockwidth /2;
-        int radius = mClockwidth /2 - 10;
+        Paint hubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        hubPaint.setColor(ContextCompat.getColor(this, R.color.colorPrimary));
+        hubPaint.setStyle(Paint.Style.FILL);
 
-        double hourRadian = 2 * Math.PI / 12;
-        double minuteRadian = 2 * Math.PI / 60;
-        double secondRadian = 2 * Math.PI / 60;
-
-        Bitmap bitmap = Bitmap.createBitmap(mClockwidth, mClockwidth, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
 
-        for (int mintick=1; mintick<=60; mintick++) {
+        // Dial face and rim
+        canvas.drawCircle(centerX, centerY, radius, facePaint);
+        canvas.drawCircle(centerX, centerY, radius, rimPaint);
 
-            float dX = (float)(Math.cos(minuteRadian * mintick - Math.PI/2));
-            float dY = (float)(Math.sin(minuteRadian * mintick- Math.PI/2));
+        double hourRadian = 2 * Math.PI / 12.0;
+        double minuteRadian = 2 * Math.PI / 60.0;
 
-            canvas.drawLine(centerX + dX*radius, centerY + dY*radius, centerX + dX*(radius-10), centerY + dY*(radius-10), minuteColorThin);
+        float minorLen = radius * 0.06f;
+        float majorLen = radius * 0.11f;
+        float numRadius = radius * 0.77f;
+
+        for (int mintick = 1; mintick <= 60; mintick++) {
+            float dX = (float) Math.cos(minuteRadian * mintick - Math.PI / 2.0);
+            float dY = (float) Math.sin(minuteRadian * mintick - Math.PI / 2.0);
+
             if (mintick % 5 == 0) {
-                float iX = centerX + dX * (radius - 15);
-                float iY = centerY + dY * (radius - 15);
-                float itX = centerX + dX * (radius - 30);
-                float itY = centerY + dY * (radius - 30) + 10;
-                canvas.drawLine(centerX + dX * radius, centerY + dY * radius, iX, iY, hourColorThin);
-                canvas.drawText((mintick/5)+"", itX, itY, hourColorThin);
-
+                canvas.drawLine(
+                        centerX + dX * (radius - rimPaint.getStrokeWidth()),
+                        centerY + dY * (radius - rimPaint.getStrokeWidth()),
+                        centerX + dX * (radius - majorLen),
+                        centerY + dY * (radius - majorLen),
+                        majorTickPaint);
+                canvas.drawText(
+                        String.valueOf(mintick / 5),
+                        centerX + dX * numRadius,
+                        centerY + dY * numRadius + textCenterOffset,
+                        numberPaint);
+            } else {
+                canvas.drawLine(
+                        centerX + dX * (radius - rimPaint.getStrokeWidth()),
+                        centerY + dY * (radius - rimPaint.getStrokeWidth()),
+                        centerX + dX * (radius - minorLen),
+                        centerY + dY * (radius - minorLen),
+                        minorTickPaint);
             }
         }
 
-        double hourAdj = minute/60.0;
+        // Hour hand
+        double hourAdj = minute / 60.0;
+        float hX = (float) (Math.cos(hourRadian * (hour + hourAdj) - Math.PI / 2.0) * (radius * 0.50f));
+        float hY = (float) (Math.sin(hourRadian * (hour + hourAdj) - Math.PI / 2.0) * (radius * 0.50f));
+        canvas.drawLine(centerX, centerY, centerX + hX, centerY + hY, hourHandPaint);
 
-        float hX = (float)(Math.cos(hourRadian * (hour+hourAdj) - Math.PI/2) * (radius*.5));
-        float hY = (float)(Math.sin(hourRadian * (hour+hourAdj) - Math.PI/2) * (radius*.5));
-        canvas.drawLine(centerX, centerY, centerX+hX, centerY+hY, hourColor);
+        // Minute hand
+        double minuteAdj = (second != -1) ? (second / 60.0) : 0.0;
+        float mX = (float) (Math.cos(minuteRadian * (minute + minuteAdj) - Math.PI / 2.0) * (radius * 0.72f));
+        float mY = (float) (Math.sin(minuteRadian * (minute + minuteAdj) - Math.PI / 2.0) * (radius * 0.72f));
+        canvas.drawLine(centerX, centerY, centerX + mX, centerY + mY, minuteHandPaint);
 
-        double minuteAdj = 0;
-        if (second!=-1) {
-            minuteAdj = second/60.0;
-        }
-
-        float mX = (float)(Math.cos(minuteRadian * (minute+minuteAdj) - Math.PI/2) * (radius*.8));
-        float mY = (float)(Math.sin(minuteRadian * (minute+minuteAdj) - Math.PI/2) * (radius*.8));
-        canvas.drawLine(centerX, centerY, centerX+mX, centerY+mY, minuteColor);
-
-        if (second!=-1) {
-            float sX = (float) (Math.cos(secondRadian * second - Math.PI / 2) * (radius * .95));
-            float sY = (float) (Math.sin(secondRadian * second - Math.PI / 2) * (radius * .95));
-            canvas.drawLine(centerX, centerY, centerX + sX, centerY + sY, secondColor);
-        }
-
-        canvas.drawCircle(centerX, centerY, 4, black);
-        canvas.drawCircle(centerX, centerY, radius, black);
+        // Center hub
+        canvas.drawCircle(centerX, centerY, Math.max(6f, size / 44f), hubPaint);
         return bitmap;
     }
-
-
 }

@@ -21,6 +21,7 @@ import static android.content.Context.MODE_PRIVATE;
  * Created by tom on 12/20/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (defensive StringSet copies, avatar release fix, delete cleanup).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,8 +34,6 @@ import static android.content.Context.MODE_PRIVATE;
  * GNU General Public License for more details.
  */
 public class UserData {
-    //Will probably convert this to sqlite someday.
-
 
     public final static String[] avatars;
     private static final int[] AVATARHEX = {
@@ -65,20 +64,25 @@ public class UserData {
         }
     }
 
-    private SharedPreferences mUserPrefs;
-    private String mUsername;
-    private AppData mAppdata;
+    private final SharedPreferences mUserPrefs;
+    private final String mUsername;
+    private final AppData mAppdata;
 
     UserData(AppData appdata, String username) {
         mAppdata = appdata;
         mUsername = username;
         mUserPrefs = mAppdata.getContext().getSharedPreferences("user:" + mUsername, MODE_PRIVATE);
-
     }
 
     public void delete() {
-        //mUserPrefs.edit().clear().apply();
-        mAppdata.setAvatarInUse(getAvatar(), false);
+        String currentAvatar = mUserPrefs.getString("avatar", null);
+        if (currentAvatar != null) {
+            mAppdata.setAvatarInUse(currentAvatar, false);
+        }
+        for (String sub : getSubjectsStarted()) {
+            getSubjectForUser(sub).clearProgress();
+        }
+        mUserPrefs.edit().clear().apply();
     }
 
     public String getAvatar() {
@@ -86,8 +90,14 @@ public class UserData {
     }
 
     public void setAvatar(String avatar) {
+        if (avatar == null || avatar.isEmpty()) {
+            return;
+        }
+        String oldAvatar = mUserPrefs.getString("avatar", null);
+        if (oldAvatar != null && !oldAvatar.equals(avatar)) {
+            mAppdata.setAvatarInUse(oldAvatar, false);
+        }
         mUserPrefs.edit().putString("avatar", avatar).apply();
-        mAppdata.setAvatarInUse(getAvatar(), false);
         mAppdata.setAvatarInUse(avatar, true);
     }
 
@@ -96,15 +106,16 @@ public class UserData {
     }
 
     private void addSubjectStarted(String subject) {
-        Set<String> subjects = new TreeSet<>();
-        subjects = mUserPrefs.getStringSet("subjects", subjects);
-        subjects.add(subject);
-        mUserPrefs.edit().putStringSet("subjects", subjects).apply();
+        Set<String> stored = mUserPrefs.getStringSet("subjects", null);
+        Set<String> subjects = stored != null ? new TreeSet<>(stored) : new TreeSet<>();
+        if (subjects.add(subject)) {
+            mUserPrefs.edit().putStringSet("subjects", subjects).apply();
+        }
     }
 
     public List<String> getSubjectsStarted() {
-        Set<String> subjects = new TreeSet<>();
-        subjects = mUserPrefs.getStringSet("subjects", subjects);
+        Set<String> stored = mUserPrefs.getStringSet("subjects", null);
+        Set<String> subjects = stored != null ? new TreeSet<>(stored) : new TreeSet<>();
         return AppData.sort(subjects);
     }
 
@@ -229,7 +240,7 @@ public class UserData {
         }
 
         private String getToday() {
-            return new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+            return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         }
 
         public int getTodayPoints() {
@@ -248,8 +259,8 @@ public class UserData {
             return getIntField("correctInArow", 0);
         }
 
-        public void setCorrectInARow(int correctInArow) {
-            setIntField("correctInArow", correctInArow);
+        public void setCorrectInARow(int correctInARow) {
+            setIntField("correctInArow", correctInARow);
         }
 
         public boolean getPopUpShown() {
@@ -258,7 +269,6 @@ public class UserData {
 
         public void setPopUpShown(boolean popUpShown) {
             setIntField("popUpShown", popUpShown ? 1 : 0);
-
         }
 
         public void saveValue(String name, int value) {
@@ -282,7 +292,7 @@ public class UserData {
         }
 
         public void saveValue(String name, Set<String> stringset) {
-            mSubjectPrefs.edit().putStringSet(PREFIX + name, stringset).apply();
+            mSubjectPrefs.edit().putStringSet(PREFIX + name, new TreeSet<>(stringset)).apply();
         }
 
         public void saveValue(String name, List<String> stringlist) {
@@ -290,7 +300,11 @@ public class UserData {
         }
 
         public Set<String> getValue(String name, Set<String> stringset) {
-            return mSubjectPrefs.getStringSet(PREFIX + name, stringset);
+            Set<String> stored = mSubjectPrefs.getStringSet(PREFIX + name, null);
+            if (stored == null) {
+                return stringset != null ? new TreeSet<>(stringset) : new TreeSet<>();
+            }
+            return new TreeSet<>(stored);
         }
 
         public List<String> getValue(String name, List<String> stringlist) {
@@ -299,8 +313,8 @@ public class UserData {
 
         public Set<String> getKeys(String matching) {
             Set<String> ret = new LinkedHashSet<>();
-            for (String key: mSubjectPrefs.getAll().keySet()) {
-                if (key!=null && key.matches(matching)) {
+            for (String key : mSubjectPrefs.getAll().keySet()) {
+                if (key != null && key.matches(matching)) {
                     ret.add(key);
                 }
             }
@@ -318,7 +332,5 @@ public class UserData {
         private int getIntField(String field, int defaultvalue) {
             return mSubjectPrefs.getInt(field, defaultvalue);
         }
-
     }
-
 }

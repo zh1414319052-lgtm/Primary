@@ -3,12 +3,12 @@ package com.quaap.primary.base.component;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
-import android.media.AudioManager;
 import android.media.SoundPool;
-import android.os.Build;
 import android.os.Handler;
-import android.preference.PreferenceManager;
+import android.os.Looper;
 import android.util.Log;
+
+import androidx.preference.PreferenceManager;
 
 import com.quaap.primary.R;
 
@@ -33,8 +33,7 @@ import java.util.Map;
 public class SoundEffects {
 
     private final SoundPool mSounds;
-
-    private final Map<Integer,Integer> mSoundIds = new HashMap<>();
+    private final Map<Integer, Integer> mSoundIds = new HashMap<>();
 
     private static final int GOODBING = 0;
     private static final int BADBING = 1;
@@ -44,7 +43,7 @@ public class SoundEffects {
     private static final int DRUMROLLHIT = 5;
     private static final int HIT = 6;
 
-    private final int [] soundFiles = {
+    private final int[] soundFiles = {
             R.raw.goodbing,
             R.raw.badbing,
             R.raw.highclick,
@@ -53,7 +52,7 @@ public class SoundEffects {
             R.raw.drumrollhit,
             R.raw.hit
     };
-    private final float [] soundVolumes = {
+    private final float[] soundVolumes = {
             .6f,
             .4f,
             .5f,
@@ -64,38 +63,29 @@ public class SoundEffects {
     };
 
     private final SharedPreferences appPreferences;
-
     private volatile boolean mReady = false;
-
     private volatile boolean mMute = false;
 
     public SoundEffects(final Context context) {
-        if (Build.VERSION.SDK_INT>=21) {
-            AudioAttributes attributes = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            mSounds = new SoundPool.Builder()
-                    .setAudioAttributes(attributes)
-                    .setMaxStreams(4)
-                    .build();
-        } else {
-            mSounds = new SoundPool(4, AudioManager.STREAM_MUSIC, 0);
-        }
-        appPreferences = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+        AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        mSounds = new SoundPool.Builder()
+                .setAudioAttributes(attributes)
+                .setMaxStreams(4)
+                .build();
 
+        final Context appCtx = context.getApplicationContext();
+        appPreferences = PreferenceManager.getDefaultSharedPreferences(appCtx);
 
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                for (int i=0; i<soundFiles.length; i++) {
-                    mSoundIds.put(i, mSounds.load(context, soundFiles[i],1));
-                }
-                mReady = true;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            for (int i = 0; i < soundFiles.length; i++) {
+                mSoundIds.put(i, mSounds.load(appCtx, soundFiles[i], 1));
             }
+            mReady = true;
         }, 10);
     }
-
 
     private boolean isReady() {
         return mReady;
@@ -112,12 +102,14 @@ public class SoundEffects {
     private void play(int soundKey) {
         play(soundKey, 1);
     }
+
     private void play(int soundKey, float speed) {
         try {
-            if (isReady() && !mMute && appPreferences.getBoolean("use_sound_effects", true)) {
-
-                float vol = soundVolumes[soundKey] + getRandHundreth();
-                mSounds.play(mSoundIds.get(soundKey), vol, vol, 1, 0, speed + getRandHundreth()/2);
+            Integer id = mSoundIds.get(soundKey);
+            if (isReady() && id != null && !mMute && appPreferences.getBoolean("use_sound_effects", true)) {
+                float vol = Math.max(0.05f, Math.min(1.0f, soundVolumes[soundKey] + getRandHundreth()));
+                float rate = Math.max(0.5f, Math.min(2.0f, speed + getRandHundreth() / 2));
+                mSounds.play(id, vol, vol, 1, 0, rate);
             }
         } catch (Exception e) {
             Log.e("SoundEffects", "Error playing " + soundKey, e);
@@ -145,18 +137,20 @@ public class SoundEffects {
     }
 
     private float getRandHundreth() {
-        return (float)((Math.random()-.5)/10);
+        return (float) ((Math.random() - .5) / 10);
     }
+
     public void playHit1() {
         play(HIT, 1);
     }
+
     public void playHit2() {
         play(HIT, 1.2f);
     }
+
     public void playHit3() {
         play(HIT, 1.5f);
     }
-
 
     public void release() {
         mSounds.release();

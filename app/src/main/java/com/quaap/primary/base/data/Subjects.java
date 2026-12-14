@@ -3,6 +3,7 @@ package com.quaap.primary.base.data;
 import android.content.Context;
 
 import com.quaap.primary.Levels;
+import com.quaap.primary.base.AppLocaleHelper;
 import com.quaap.primary.base.Level;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.Map;
  * Created by tom on 12/25/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (locale-aware refresh & deterministic level numbering).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,13 +27,15 @@ import java.util.Map;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
 public class Subjects {
 
     private static Subjects inst;
+    private static String instLangTag;
+
     private final Desc[] subjects;
     private final Map<String, Desc> subjectMap = new HashMap<>();
     private final List<String> codes = new ArrayList<>();
+
     private Subjects(Context context) {
         subjects = loadSubjects(context);
         for (Desc subject : subjects) {
@@ -41,30 +45,42 @@ public class Subjects {
     }
 
     public synchronized static Subjects getInstance(Context context) {
-        if (inst == null) {
+        String currentTag = AppLocaleHelper.resolveCurrentTargetTag();
+        if (inst == null || !currentTag.equals(instLangTag)) {
             inst = new Subjects(context);
+            instLangTag = currentTag;
         }
         return inst;
     }
 
     private static Desc[] loadSubjects(Context context) {
-
         return Levels.getSubjectInstances(context);
     }
 
     public List<String> getCodes() {
-
         return codes;
+    }
+
+    public List<String> getCodesForGroup(SubjectGroup group) {
+        if (group == null) {
+            return new ArrayList<>(codes);
+        }
+        List<String> filtered = new ArrayList<>();
+        for (Desc d : subjects) {
+            if (d.getGroup() == group) {
+                filtered.add(d.getCode());
+            }
+        }
+        return filtered;
     }
 
     public String getNextCode(String code) {
         int pos = codes.indexOf(code);
-        if (pos + 1 < codes.size()) {
+        if (pos >= 0 && pos + 1 < codes.size()) {
             return codes.get(pos + 1);
         }
         return null;
     }
-
 
     public int getCount() {
         return subjects.length;
@@ -80,55 +96,51 @@ public class Subjects {
 
     public static class Desc {
 
-        private SubjectGroup group;
-        private String code;
-        private String name;
-        private String desc;
-        private Class activityclass;
-
-
+        private final SubjectGroup group;
+        private final String code;
+        private final int nameResId;
+        private final int descResId;
+        private final String name;
+        private final String desc;
+        private final Class<?> activityclass;
         private final Level[] levels;
 
-        public Desc(Context context, SubjectGroup group, int code, int name, int desc, Class activityClass, Level[] levels) {
-            this.setGroup(group);
-            this.setCode(context.getString(code));
-            this.setName(context.getString(name));
-            this.setDesc(context.getString(desc));
-            this.setActivityclass(activityClass);
+        public Desc(Context context, SubjectGroup group, int codeRes, int nameRes, int descRes, Class<?> activityClass, Level[] levels) {
+            this.group = group;
+            this.code = context.getString(codeRes);
+            this.nameResId = nameRes;
+            this.descResId = descRes;
+            this.name = context.getString(nameRes);
+            this.desc = context.getString(descRes);
+            this.activityclass = activityClass;
             this.levels = levels;
-
+            for (int i = 0; i < levels.length; i++) {
+                levels[i].setLevelNum(i + 1);
+            }
         }
 
         public String getCode() {
             return code;
         }
 
-        void setCode(String code) {
-            this.code = code;
-        }
-
         public String getName() {
             return name;
         }
 
-        void setName(String name) {
-            this.name = name;
+        public String getName(Context context) {
+            return context.getString(nameResId);
         }
 
         public String getDesc() {
             return desc;
         }
 
-        void setDesc(String desc) {
-            this.desc = desc;
+        public String getDesc(Context context) {
+            return context.getString(descResId);
         }
 
-        public Class getActivityclass() {
+        public Class<?> getActivityclass() {
             return activityclass;
-        }
-
-        void setActivityclass(Class activityclass) {
-            this.activityclass = activityclass;
         }
 
         public Level[] getLevels() {
@@ -138,11 +150,5 @@ public class Subjects {
         public SubjectGroup getGroup() {
             return group;
         }
-
-        void setGroup(SubjectGroup group) {
-            this.group = group;
-        }
-
-
     }
 }

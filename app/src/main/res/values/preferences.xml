@@ -1,29 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string-array name="keyboard_prefs">
-        <item>Force in-game keyboard (default)</item>
-        <item>Force system keyboard</item>
-        <item>Force nothing</item>
+        <item>In-app keyboard (default)</item>
+        <item>System keyboard</item>
+        <item>Do not force</item>
     </string-array>
 
     <string-array name="keypad_prefs">
-        <item>Force in-game keypad (default)</item>
-        <item>Force system keypad</item>
-        <item>Force nothing</item>
+        <item>In-app numeric keypad (default)</item>
+        <item>System numeric keypad</item>
+        <item>Do not force</item>
     </string-array>
 
-    <string-array name="keyboardpad_prefs_values">
+    <string-array name="keyboardpad_prefs_values" translatable="false">
         <item>1</item>
         <item>2</item>
         <item>0</item>
     </string-array>
 
+    <string-array name="theme_prefs">
+        <item>Follow system (default)</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
 
-    <string name="should_use_csv">Record data in CSV files?</string>
-    <string name="using_csv">Data will be recorded</string>
-    <string name="not_using_csv">Data will not be recorded</string>
-    <string name="choose_keypad">Choose numeric keypad</string>
-    <string name="choose_keyboard">Choose alphabetic keyboard</string>
+    <string-array name="theme_prefs_values" translatable="false">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
 
+    <string name="settings_cat_appearance">Appearance</string>
+    <string name="settings_cat_input">Input &amp; Sound</string>
+    <string name="settings_cat_records">Practice Records</string>
+    <string name="settings_cat_about">Information</string>
+
+    <string name="theme_pref_title">Theme</string>
+    <string name="choose_keypad">Numeric keypad</string>
+    <string name="choose_keyboard">Alphabetic keyboard</string>
+    <string name="use_sound_effects_title">Sound effects</string>
+    <string name="use_sound_effects_on">Play feedback sounds on answers and level clear</string>
+    <string name="use_sound_effects_off">Muted</string>
+
+    <string name="should_use_csv">Record answers in CSV files</string>
+    <string name="using_csv">Saved in app Documents/Primary folder (no storage permission needed)</string>
+    <string name="not_using_csv">Disabled (recommended for normal offline practice)</string>
+    <string name="export_csv_title">Export CSV records</string>
+    <string name="export_csv_summary">Save recorded CSV logs to a file of your choice</string>
+    <string name="export_csv_empty">No CSV records found yet. Enable CSV recording and practice first.</string>
+    <string name="export_csv_success">Exported %d CSV rows successfully</string>
+    <string name="export_csv_failed">Failed to export CSV file</string>
 </resources>

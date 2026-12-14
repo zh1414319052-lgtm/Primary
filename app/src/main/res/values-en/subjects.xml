@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    
+
+    <string name="group_m">Math</string>
+    <string name="group_sc">Science</string>
+    <string name="group_tm">Time &amp; Money</string>
+    <string name="group_la">Language Arts</string>
+    <string name="group_mu">Music</string>
+    <string name="group_ar">Art</string>
+
+    <string name="subject_m1_name">Math +− 25</string>
+    <string name="subject_m1_desc">Addition and subtraction with numbers up to 25.</string>
+
+    <string name="subject_m2_name">Math ×÷ 12</string>
+    <string name="subject_m2_desc">Multiplication and division with factors up to 12.</string>
+
+    <string name="subject_m3_name">Signed +− 25</string>
+    <string name="subject_m3_desc">Addition and subtraction with negative numbers (-25 to 25).</string>
+
+    <string name="subject_m4_name">Signed ×÷ 12</string>
+    <string name="subject_m4_desc">Multiplication and division with negative numbers (-12 to 12).</string>
+
+    <string name="subject_m5_name">Mixed Math</string>
+    <string name="subject_m5_desc">All four operations with positive and negative numbers (100 questions per level).</string>
+
+    <string name="subject_m6_name">Sorting 0–9</string>
+    <string name="subject_m6_desc">Arrange 1-digit numbers from smallest to largest.</string>
+
+    <string name="subject_m7_name">Sorting 0–99</string>
+    <string name="subject_m7_desc">Arrange 2-digit numbers from smallest to largest.</string>
+
+    <string name="subject_m8_name">Sorting 0–999</string>
+    <string name="subject_m8_desc">Arrange 3-digit numbers from smallest to largest.</string>
+
+    <string name="subject_m9_name">Sorting Challenge</string>
+    <string name="subject_m9_desc">Arrange larger sets of 3-digit numbers in order.</string>
+
+    <string name="subject_t1_name">Clocks 1</string>
+    <string name="subject_t1_desc">Read exact time from analog clocks (hours to minutes).</string>
+
+    <string name="subject_t2_name">Clocks 2</string>
+    <string name="subject_t2_desc">Read approximate spoken time from analog clocks (half past, quarter till, etc.).</string>
+
+    <string name="subject_sp1_name">English Spelling 1–5</string>
+    <string name="subject_sp1_desc">Listen and spell common English words (3 to 5 letters).</string>
+
+    <string name="subject_sp2_name">English Spelling 6–8</string>
+    <string name="subject_sp2_desc">Listen and spell common English words (6 to 8 letters).</string>
+
+    <string name="subject_sp3_name">English Spelling 9+</string>
+    <string name="subject_sp3_desc">Listen and spell longer English words (9+ letters).</string>
+
+    <string name="subject_eng1_name">English Plurals 1</string>
+    <string name="subject_eng1_desc">Practice plural forms of everyday English nouns.</string>
+
+    <string name="subject_eng2_name">English Plurals 2</string>
+    <string name="subject_eng2_desc">Practice plural forms of longer and trickier English nouns.</string>
+</resources>

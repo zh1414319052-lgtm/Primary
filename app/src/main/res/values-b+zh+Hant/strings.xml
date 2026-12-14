@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">基础教育练习</string>
+    <string name="app_subtitle">离线口算、认识时钟与英语基础练习</string>
+
+    <string name="points">总分</string>
+    <string name="today_points">今日</string>
+    <string name="resume_game">继续上次练习</string>
+    <string name="remaining">剩余</string>
+    <string name="clear_progress">重置进度</string>
+    <string name="total_correct">累计答对</string>
+    <string name="level_grade">正确率</string>
+
+    <string name="name">输入学习者姓名</string>
+    <string name="add">添加</string>
+    <string name="correct">答对了！</string>
+    <string name="score_overview">已解锁第 %1$d/%5$d 关 · 答对 %2$d/%3$d · 总分 %4$d</string>
+    <string name="score_overview_ready">从第 1 关开始练习，通关后自动解锁后续关卡。</string>
+    <string name="levels_done">恭喜！你已完成本科目的全部关卡！</string>
+    <string name="level_complete">第 %d 关通关！</string>
+    <string name="level_complete_summary">本关正确率：%1$s · 本科总分：%2$d</string>
+    <string name="next_level">下一关</string>
+    <string name="back_to_home">返回首页</string>
+    <string name="repeat_level">重玩本关</string>
+    <string name="try_again">再试一次</string>
+    <string name="level">第 %d 关</string>
+    <string name="level_rounds">%d 题</string>
+    <string name="level_locked">未解锁</string>
+    <string name="level_done_tag">已通过</string>
+    <string name="level_current_tag">当前</string>
+    <string name="max">范围 %s</string>
+
+    <string name="defaultUserName">默认学习者</string>
+    <string name="add_user">添加学习者</string>
+    <string name="edit_user_title">更换头像</string>
+    <string name="choose_user">选择学习者</string>
+    <string name="choose_subject">选择练习科目</string>
+    <string name="go">开始练习</string>
+    <string name="start_lab">准备开始</string>
+    <string name="avatar">头像</string>
+    <string name="name_short">请输入学习者姓名</string>
+    <string name="name_long">姓名长度不能超过 12 个字符</string>
+    <string name="name_in_use">该姓名已被使用</string>
+    <string name="name_invalid">姓名不能包含斜杠（/ 或 \\）</string>
+    <string name="change_avatar">更换头像</string>
+    <string name="delete_user">删除学习者</string>
+    <string name="update_avatar">保存头像</string>
+
+    <string name="superfast">极速答对！</string>
+    <string name="fast">反应很快！</string>
+    <string name="quick">很迅速！</string>
+
+    <string name="plus">加法</string>
+    <string name="minus">减法</string>
+    <string name="times">乘法</string>
+    <string name="divide">除法</string>
+
+    <string name="setcompleted">已通关</string>
+    <string name="not_started">未开始</string>
+    <string name="add_item">添加学习者</string>
+    <string name="sure_delete_user">确定要删除“%s”及其本地练习记录吗？</string>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+
+    <string name="filter_all">全部</string>
+    <string name="filter_math">数学</string>
+    <string name="filter_time">时钟</string>
+    <string name="filter_lang">英语</string>
+
+    <string name="csv_time">时间</string>
+    <string name="csv_level">关卡</string>
+    <string name="csv_problem">题目</string>
+    <string name="csv_answer">正确答案</string>
+    <string name="csv_useranswer">作答内容</string>
+    <string name="csv_correct">是否正确</string>
+    <string name="csv_tspent">耗时(毫秒)</string>
+    <string name="csv_run_percent">当前正确率</string>
+    <string name="csv_points">得分</string>
+
+    <string name="sure_clear_progress">确定要清空本科目的所有练习进度与得分吗？</string>
+    <string name="clear">确认重置</string>
+    <string name="about">关于</string>
+    <string name="all_scores">成绩总览</string>
+    <string name="settings">设置</string>
+    <string name="loading">正在准备英语语音朗读…</string>
+    <string name="tts_unavailable">当前设备未检测到可用的英语语音引擎，点击“显示提示”即可继续练习。</string>
+    <string name="show_hint_now">显示提示</string>
+    <string name="clear_input">清空</string>
+    <string name="repeat_word">重听发音</string>
+    <string name="done">提交</string>
+    <string name="invalid_number">请输入有效的数字</string>
+    <string name="hint_label">提示：%s</string>
+
+    <string name="today_score">今日 %d</string>
+    <string name="total_score">总分 %d</string>
+    <string name="what_is_the_plural">请给出名词的复数形式</string>
+    <string name="in_a_row">%d 连对！</string>
+    <string name="sort_desc">排序 %1$d 个数字（0–%2$d）</string>
+    <string name="sort_sdesc">%1$d 个数 · 0–%2$d</string>
+    <string name="what_time_is_it">现在是几点？</string>
+    <string name="clock">指针时钟</string>
+    <string name="sort_the_values">请按从小到大排列</string>
+    <string name="sort_tap_tip">拖动数字块，或依次点击两个数字交换位置</string>
+    <string name="disp_buttons">选择题</string>
+    <string name="disp_input">键盘输入</string>
+    <string name="disp_sort">排序</string>
+    <string name="length">最多 %d 个字母</string>
+    <string name="word_len_short">≤%d 字母</string>
+
+    <string name="min_gran_hour">整点</string>
+    <string name="min_gran_half">半点</string>
+    <string name="min_gran_quarter">一刻与三刻</string>
+    <string name="min_gran_five">5 分钟刻度</string>
+    <string name="min_gran_one">精确到分钟</string>
+
+    <string name="fuzzy_fmt_oclock">%1$d点整</string>
+    <string name="fuzzy_fmt_half_past">%1$d点半</string>
+    <string name="fuzzy_fmt_quarter_after">%1$d点一刻</string>
+    <string name="fuzzy_fmt_quarter_till">差一刻%1$d点</string>
+    <string name="fuzzy_fmt_min_after">%2$d点过%1$d分</string>
+    <string name="fuzzy_fmt_min_till">差%1$d分%2$d点</string>
+    <string name="fuzzy_closest_message">最接近哪个时间？</string>
+    <string name="doubles">双倍题 · </string>
+
+    <string name="scores_empty">暂无练习记录。完成任意科目的答题后，这里会按学习者与日期汇总得分。</string>
+    <string name="scores_user_total">累计 %d 分</string>
+    <string name="scores_user_today">今日 %d 分</string>
+    <string name="scores_no_subjects">暂未开始练习</string>
+    <string name="scores_points_unit">%d 分</string>
+
+    <string name="about_edition_badge">浩科社区优化版</string>
+    <string name="about_based_on">基于开源项目 Primary（quaap/Primary）的浩科社区体验优化版本。\n原作者：Tom Kliethermes。\n遵循 GNU GPL-3.0-or-later 开源协议。</string>
+    <string name="about_privacy_note">纯离线本地运行 · 零系统权限 · 无广告 · 无遥测</string>
+    <string name="about_links_title">项目与社区链接</string>
+    <string name="about_upstream_repo">上游开源仓库 (GitHub)</string>
+    <string name="about_upstream_repo_desc">github.com/quaap/Primary</string>
+    <string name="about_upstream_issues">上游问题反馈</string>
+    <string name="about_upstream_issues_desc">github.com/quaap/Primary/issues</string>
+    <string name="about_upstream_author">原作者主页</string>
+    <string name="about_upstream_author_desc">quaap.com · Tom Kliethermes</string>
+    <string name="about_haoke_tools">浩科工具站</string>
+    <string name="about_haoke_tools_desc">haoke.org · 在外部浏览器打开</string>
+    <string name="about_open_link_failed">未找到可用的系统浏览器</string>
+</resources>

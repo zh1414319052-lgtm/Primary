@@ -1,13 +1,12 @@
 package com.quaap.primary.base.component;
 
 import android.app.Activity;
-import android.graphics.Color;
-import android.os.Build;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -22,6 +21,7 @@ import java.util.Map;
  * Created by tom on 12/20/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (rounded theme-aware selection cards & accessible targets).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,10 +34,7 @@ import java.util.Map;
  * GNU General Public License for more details.
  */
 public abstract class HorzItemList {
-    //This could be a custom view
 
-
-    private final int normalColor = Color.argb(64, 200, 200, 200);
     private final Activity mParent;
     private final int mItemLayoutId;
     private final View mHorzList;
@@ -52,18 +49,13 @@ public abstract class HorzItemList {
 
     public HorzItemList(Activity parent, int includeID, int itemLayoutId, String[] itemkeys) {
         mParent = parent;
-
         mItemLayoutId = itemLayoutId;
-
         mHorzList = parent.findViewById(includeID);
         mItemsListView = mHorzList.findViewById(R.id.items_list_area);
-        ImageView newbutton = mHorzList.findViewById(R.id.add_list_item_button);
-        newbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                onNewItemClicked();
-            }
-        });
+        View newbutton = mHorzList.findViewById(R.id.add_list_item_button);
+        if (newbutton != null) {
+            newbutton.setOnClickListener(view -> onNewItemClicked());
+        }
         populate(itemkeys);
     }
 
@@ -76,7 +68,10 @@ public abstract class HorzItemList {
     }
 
     public void showAddButton(boolean show) {
-        mHorzList.findViewById(R.id.add_list_item_button).setVisibility(show ? View.VISIBLE : View.GONE);
+        View btn = mHorzList.findViewById(R.id.add_list_item_button);
+        if (btn != null) {
+            btn.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
     }
 
     public ViewGroup addItem(String key) {
@@ -87,22 +82,24 @@ public abstract class HorzItemList {
         if (mListItems.containsKey(key)) {
             return mListItems.get(key);
         }
-        ViewGroup item = (ViewGroup) LayoutInflater.from(mParent).inflate(mItemLayoutId, null);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(10, 10, 10, 10);
+        ViewGroup item = (ViewGroup) LayoutInflater.from(mParent).inflate(mItemLayoutId, mItemsListView, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        int marginH = dpToPx(5);
+        int marginV = dpToPx(4);
+        lp.setMargins(marginH, marginV, marginH, marginV);
         item.setLayoutParams(lp);
-
-        item.setBackgroundColor(normalColor);
+        item.setBackgroundResource(R.drawable.bg_card);
 
         if (pos == -1) pos = mListItems.size();
         populateItem(key, item, pos);
 
-
-        item.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                setSelected(view);
-                onItemClicked(mListItemsRev.get(view), (LinearLayout) view);
+        item.setOnClickListener(view -> {
+            setSelected(view);
+            String clickedKey = mListItemsRev.get(view);
+            if (clickedKey != null) {
+                onItemClicked(clickedKey, (ViewGroup) view);
             }
         });
         item.setTag(key);
@@ -113,13 +110,9 @@ public abstract class HorzItemList {
         return item;
     }
 
-    private void setBackground(View item, int drawableId) {
-        if (Build.VERSION.SDK_INT >= 21) {
-            item.setBackground(mParent.getResources().getDrawable(android.R.drawable.btn_default, mParent.getTheme()));
-        } else {
-            item.setBackground(mParent.getResources().getDrawable(android.R.drawable.btn_default));
-        }
-
+    private int dpToPx(int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, mParent.getResources().getDisplayMetrics()));
     }
 
     public void removeItem(String key) {
@@ -133,7 +126,6 @@ public abstract class HorzItemList {
         if (key.equals(selected)) {
             setSelected((String) null);
         }
-
     }
 
     public void clear() {
@@ -145,12 +137,20 @@ public abstract class HorzItemList {
 
     public void setItemTextField(View item, int itemFieldId, String value) {
         TextView itemfield = item.findViewById(itemFieldId);
-        itemfield.setText(value);
+        if (itemfield != null) {
+            itemfield.setText(value);
+        }
     }
 
     public void setItemBackground(View item, int itemFieldId, int color) {
         View itemfield = item.findViewById(itemFieldId);
-        itemfield.setBackgroundColor(color);
+        if (itemfield != null) {
+            GradientDrawable pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.RECTANGLE);
+            pill.setCornerRadius(dpToPx(8));
+            pill.setColor(color);
+            itemfield.setBackground(pill);
+        }
     }
 
     public Collection<String> getKeys() {
@@ -162,20 +162,12 @@ public abstract class HorzItemList {
     }
 
     protected void onNewItemClicked() {
-
     }
 
     protected void onItemClicked(String key, ViewGroup item) {
-
     }
-//    protected abstract void onNewItemClicked();
-//
-//    protected abstract void onItemClicked(String key, ViewGroup item);
-//
-//    protected abstract void populateItem(String key, ViewGroup item, int i);
 
     protected void populateItem(String key, ViewGroup item, int i) {
-
     }
 
     public boolean hasSelected() {
@@ -187,33 +179,30 @@ public abstract class HorzItemList {
     }
 
     public void setSelected(String key) {
-
-        final int selectedColor = Color.CYAN;
-
         if (selected != null) {
-            View old_selected = mListItems.get(selected);
-            if (old_selected != null) {
-                old_selected.setBackgroundColor(normalColor);
+            View oldSelected = mListItems.get(selected);
+            if (oldSelected != null) {
+                oldSelected.setBackgroundResource(R.drawable.bg_card);
+                oldSelected.setSelected(false);
             }
         }
         selected = key;
         if (selected != null) {
-            HorizontalScrollView hsv = mHorzList.findViewById(R.id.horz_list_scroller);
-            View new_selected = mListItems.get(selected);
-//            boolean nextone = false;
-//            for (String sk: mListItems.keySet()) {
-//                if (nextone) {
-//                    hsv.requestChildFocus(mListItems.get(sk), mListItems.get(sk));
-//                    break;
-//                }
-//                if (sk.equals(selected)) {
-//                    nextone = true;
-//                }
-//            }
-            if (new_selected != null) {
-                new_selected.setBackgroundColor(selectedColor);
-                hsv.requestChildFocus(new_selected, new_selected);
-                // focusChild(hsv, new_selected);
+            final HorizontalScrollView hsv = mHorzList.findViewById(R.id.horz_list_scroller);
+            final View newSelected = mListItems.get(selected);
+            if (newSelected != null) {
+                newSelected.setBackgroundResource(R.drawable.bg_card_selected);
+                newSelected.setSelected(true);
+                if (hsv != null) {
+                    hsv.post(() -> {
+                        int left = newSelected.getLeft();
+                        int right = newSelected.getRight();
+                        int width = hsv.getWidth();
+                        if (width > 0) {
+                            hsv.smoothScrollTo(Math.max(0, (left + right - width) / 2), 0);
+                        }
+                    });
+                }
             }
         }
     }
@@ -221,16 +210,4 @@ public abstract class HorzItemList {
     private void setSelected(View item) {
         setSelected(mListItemsRev.get(item));
     }
-
-//    private void focusChild(final HorizontalScrollView scroll, final View view) {
-//        new Handler().post(new Runnable() {
-//            @Override
-//            public void run() {
-//                int left = view.getLeft();
-//                int right = view.getRight();
-//                int width = scroll.getWidth();
-//                scroll.smoothScrollTo(((left + right - width) / 2), 0);
-//            }
-//        });
-//    }
 }

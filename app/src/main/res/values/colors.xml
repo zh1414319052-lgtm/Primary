@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3f51b5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#ff4081</color>
+    <color name="colorPrimary">#C94A38</color>
+    <color name="colorPrimaryDark">#A63828</color>
+    <color name="colorAccent">#2E7D5B</color>
+
+    <color name="bg_page">#FBF8F3</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_alt">#F3EDE3</color>
+    <color name="bg_selected">#FDEEEB</color>
+
+    <color name="stroke_subtle">#E6DFD3</color>
+    <color name="stroke_selected">#C94A38</color>
+
+    <color name="text_primary">#1D242B</color>
+    <color name="text_secondary">#5A6572</color>
+    <color name="text_muted">#8A94A0</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <color name="status_correct">#1E7A50</color>
+    <color name="status_correct_bg">#E6F6EE</color>
+    <color name="status_wrong">#C6362C</color>
+    <color name="status_wrong_bg">#FDECEC</color>
+    <color name="status_bonus">#B96B16</color>
+    <color name="status_bonus_bg">#FEF4E4</color>
+
+    <color name="key_bg">#FFFFFF</color>
+    <color name="key_ripple">#E4DDD0</color>
+    <color name="key_stroke">#DDD5C7</color>
+    <color name="key_done_bg">#2E7D5B</color>
+    <color name="key_back_bg">#EFE7DC</color>
+
+    <color name="group_color_m">#2B6CB0</color>
+    <color name="group_color_tm">#7C3AED</color>
+    <color name="group_color_la">#C94A38</color>
+    <color name="group_color_sc">#2E7D5B</color>
+    <color name="group_color_mu">#B7791F</color>
+    <color name="group_color_ar">#C05621</color>
+
+    <color name="clock_face">#FFFFFF</color>
+    <color name="clock_rim">#2D3748</color>
+    <color name="clock_hour_hand">#2B6CB0</color>
+    <color name="clock_minute_hand">#2E7D5B</color>
+    <color name="clock_tick_minor">#B8C0CC</color>
+    <color name="clock_text">#1D242B</color>
 </resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="keyboard_prefs">
+        <item>内置字母键盘（默认）</item>
+        <item>系统输入法键盘</item>
+        <item>不强制切换</item>
+    </string-array>
+
+    <string-array name="keypad_prefs">
+        <item>内置数字键盘（默认）</item>
+        <item>系统数字键盘</item>
+        <item>不强制切换</item>
+    </string-array>
+
+    <string-array name="theme_prefs">
+        <item>跟随系统（默认）</item>
+        <item>浅色主题</item>
+        <item>深色主题</item>
+    </string-array>
+
+    <string name="settings_cat_appearance">外观显示</string>
+    <string name="settings_cat_input">输入与音效</string>
+    <string name="settings_cat_records">练习记录</string>
+    <string name="settings_cat_about">软件信息</string>
+
+    <string name="theme_pref_title">界面主题</string>
+    <string name="choose_keypad">数字键盘方式</string>
+    <string name="choose_keyboard">字母键盘方式</string>
+    <string name="use_sound_effects_title">答题音效</string>
+    <string name="use_sound_effects_on">答题与通关时播放提示音效</string>
+    <string name="use_sound_effects_off">已静音</string>
+
+    <string name="should_use_csv">记录答题明细到 CSV 文件</string>
+    <string name="using_csv">已开启，保存至应用 Documents/Primary 目录（无需额外权限）</string>
+    <string name="not_using_csv">已关闭（日常离线练习推荐关闭）</string>
+    <string name="export_csv_title">导出 CSV 答题记录</string>
+    <string name="export_csv_summary">将已保存的 CSV 答题日志合并导出到指定文件</string>
+    <string name="export_csv_empty">暂无可导出的 CSV 记录，请先开启记录并完成练习。</string>
+    <string name="export_csv_success">已成功导出 %d 行答题记录</string>
+    <string name="export_csv_failed">导出 CSV 文件失败</string>
+</resources>

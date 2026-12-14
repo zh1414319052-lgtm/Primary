@@ -1,18 +1,20 @@
 package com.quaap.primary.base;
 
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.support.v7.app.ActionBar;
-import android.support.v7.app.AlertDialog;
-import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+
+import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.MainActivity;
 import com.quaap.primary.R;
 import com.quaap.primary.base.data.AppData;
@@ -23,6 +25,7 @@ import com.quaap.primary.base.data.UserData;
  * Created by tom on 12/15/16.
  * <p>
  * Copyright (C) 2016   Tom Kliethermes
+ * Modified 2026 for Haoke Community Edition (null guards, rich level cards, progress bar, accessible lock/done states).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,216 +37,209 @@ import com.quaap.primary.base.data.UserData;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-
-/*
-Future Subjects:
-Math 1, but typed answers.
-Spelling.
-Reading/vocabulary.
-New big words.
-Goofy math word problems.
-
-
-*/
-
-public class SubjectMenuActivity extends CommonBaseActivity implements Button.OnClickListener {
-
+public class SubjectMenuActivity extends CommonBaseActivity implements View.OnClickListener {
 
     private UserData mUserData;
     private UserData.Subject mSubjectData;
-
     private Subjects.Desc mSubject;
     private String mSubjectCode;
-
     private String username;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        //Log.d("onCreate", "onCreate savedInstanceState=" + (savedInstanceState==null?"null":"notnull"));
         if (savedInstanceState == null) {
-
             Intent intent = getIntent();
             mSubjectCode = intent.getStringExtra(MainActivity.SUBJECTCODE);
             username = intent.getStringExtra(MainActivity.USERNAME);
-
         } else {
             mSubjectCode = savedInstanceState.getString("mSubjectCode", mSubjectCode);
             username = savedInstanceState.getString("username", username);
         }
-        //Log.d("onCreate", "onCreate username=" + username);
 
         if (mSubjectCode == null || username == null) {
             SharedPreferences state = getSharedPreferences(this.getClass().getName(), MODE_PRIVATE);
             mSubjectCode = state.getString("mSubjectCode", mSubjectCode);
             username = state.getString("username", username);
         }
-        //Log.d("onCreate", "onCreate username=" + username);
-        Subjects subjects = Subjects.getInstance(this);
-        mSubject = subjects.get(mSubjectCode);
 
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null) {
-            actionBar.setTitle(getString(R.string.app_name) + ": " + mSubject.getName() + " (" + username + ")");
+        Subjects subjects = Subjects.getInstance(this);
+        mSubject = mSubjectCode != null ? subjects.get(mSubjectCode) : null;
+        if (mSubject == null || username == null) {
+            finish();
+            return;
         }
 
         mUserData = AppData.getAppData(this).getUser(username);
+        if (mUserData == null) {
+            finish();
+            return;
+        }
         mSubjectData = mUserData.getSubjectForUser(mSubjectCode);
+
         setContentView(R.layout.activity_subject_menu);
 
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setTitle(mSubject.getName(this));
+        toolbar.setSubtitle(AppData.getDisplayName(this, username) + " · " + mSubject.getCode());
+        setupToolbarAndInsets(findViewById(R.id.subject_menu_root), toolbar, true);
 
-        Button resume_button = findViewById(R.id.resume_button);
-        resume_button.setTag(-1);
-        resume_button.setOnClickListener(this);
+        TextView descView = findViewById(R.id.subject_menu_desc);
+        descView.setText(mSubject.getDesc(this));
 
-        Button clear_button = findViewById(R.id.clear_button);
-        clear_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                new AlertDialog.Builder(SubjectMenuActivity.this)
-                        .setIcon(android.R.drawable.ic_dialog_alert)
-                        .setTitle(getString(R.string.clear_progress))
-                        .setMessage(R.string.sure_clear_progress)
-                        .setPositiveButton(R.string.clear, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                clearProgress();
-                            }
+        Button resumeButton = findViewById(R.id.resume_button);
+        resumeButton.setTag(-1);
+        resumeButton.setOnClickListener(this);
 
-                        })
-                        .setNegativeButton(getString(R.string.cancel), null)
-                        .show();
-
-
-            }
-        });
+        Button clearButton = findViewById(R.id.clear_button);
+        clearButton.setOnClickListener(view -> new AlertDialog.Builder(SubjectMenuActivity.this)
+                .setTitle(R.string.clear_progress)
+                .setMessage(R.string.sure_clear_progress)
+                .setPositiveButton(R.string.clear, (dialog, which) -> clearProgress())
+                .setNegativeButton(R.string.cancel, null)
+                .show());
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        //Log.d("subjectmenu", "onSaveInstanceState called! username=" + username);
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putString("mSubjectCode", mSubjectCode);
         outState.putString("username", username);
         super.onSaveInstanceState(outState);
-
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        //Log.d("subjectmenu", "onResume called! username=" + username);
-
-        show_hide_gip();
+        if (mSubject == null || mSubjectData == null) {
+            return;
+        }
+        showHideGip();
         showLevelButtons();
-
     }
-
 
     @Override
     protected void onPause() {
-        SharedPreferences state = getSharedPreferences(this.getClass().getName(), MODE_PRIVATE);
-
-        state.edit()
-                .putString("mSubjectCode", mSubjectCode)
-                .putString("username", username)
-                .apply();
-
+        if (mSubjectCode != null && username != null) {
+            SharedPreferences state = getSharedPreferences(this.getClass().getName(), MODE_PRIVATE);
+            state.edit()
+                    .putString("mSubjectCode", mSubjectCode)
+                    .putString("username", username)
+                    .apply();
+        }
         super.onPause();
-        //Log.d("subjectmenu", "onPause called! username=" + username);
-
     }
-
-
-    @Override
-    public void onBackPressed() {
-
-        super.onBackPressed();
-        finish();
-    }
-
 
     private void showLevelButtons() {
-        int highest = mUserData.getSubjectForUser(mSubjectCode).getHighestLevelNum();
+        int highest = mSubjectData.getHighestLevelNum();
+        boolean allCompleted = mSubjectData.getSubjectCompleted();
 
-        LinearLayout button_layout = findViewById(R.id.button_layout);
+        LinearLayout buttonLayout = findViewById(R.id.button_layout);
+        buttonLayout.removeAllViews();
 
-        button_layout.removeAllViews();
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.gravity = Gravity.CENTER_VERTICAL;
-
+        LayoutInflater inflater = LayoutInflater.from(this);
         for (Level level : mSubject.getLevels()) {
+            View row = inflater.inflate(R.layout.item_level_row, buttonLayout, false);
+            int zeroIdx = level.getLevelNum() - 1;
+            boolean unlocked = zeroIdx <= highest;
+            boolean cleared = allCompleted || zeroIdx < highest;
 
-            LinearLayout levelrow = new LinearLayout(this);
-            levelrow.setOrientation(LinearLayout.HORIZONTAL);
-            button_layout.addView(levelrow);
+            TextView badge = row.findViewById(R.id.level_num_badge);
+            TextView desc = row.findViewById(R.id.level_desc_text);
+            TextView meta = row.findViewById(R.id.level_meta_text);
+            ImageView icon = row.findViewById(R.id.level_status_icon);
 
-            Button levelbutt = new Button(this);
-            levelbutt.setLayoutParams(lp);
-            levelbutt.setText(getString(R.string.level, level.getLevelNum()));
-            levelbutt.setTag(level.getLevelNum() - 1);
-            levelbutt.setOnClickListener(this);
-            levelrow.addView(levelbutt);
-
-            TextView desc = new TextView(this);
+            badge.setText(getString(R.string.level, level.getLevelNum()));
             desc.setText(level.getDescription(this));
-            desc.setLayoutParams(lp);
-            desc.setTextSize(16);
-            levelrow.addView(desc);
 
-            boolean beenthere = level.getLevelNum() - 1 <= highest;
-            levelbutt.setEnabled(beenthere);
-            desc.setEnabled(beenthere);
+            String modeStr = (level instanceof StdLevel)
+                    ? ((StdLevel) level).getInputModeString(this)
+                    : "";
+            String roundsStr = getString(R.string.level_rounds, level.getRounds());
+            String stateStr = cleared ? getString(R.string.level_done_tag)
+                    : (unlocked ? getString(R.string.level_current_tag) : getString(R.string.level_locked));
+
+            StringBuilder metaText = new StringBuilder();
+            metaText.append(roundsStr);
+            if (!modeStr.isEmpty()) {
+                metaText.append(" · ").append(modeStr);
+            }
+            metaText.append(" · ").append(stateStr);
+            meta.setText(metaText.toString());
+
+            row.setEnabled(unlocked);
+            row.setClickable(unlocked);
+            row.setAlpha(unlocked ? 1.0f : 0.48f);
+
+            if (cleared) {
+                icon.setImageResource(R.drawable.ic_check_circle);
+                row.setBackgroundResource(R.drawable.bg_card);
+            } else if (unlocked) {
+                icon.setImageResource(R.drawable.ic_play);
+                row.setBackgroundResource(R.drawable.bg_card_selected);
+            } else {
+                icon.setImageResource(R.drawable.ic_lock);
+                row.setBackgroundResource(R.drawable.bg_card);
+            }
+
+            row.setTag(zeroIdx);
+            if (unlocked) {
+                row.setOnClickListener(this);
+            }
+            buttonLayout.addView(row);
         }
     }
 
     private void clearProgress() {
         mSubjectData.clearProgress();
-
-        show_hide_gip();
+        showHideGip();
         showLevelButtons();
     }
 
-    private void show_hide_gip() {
-        LinearLayout gip_layout = findViewById(R.id.gip_layout);
-        TextView score_overview = findViewById(R.id.score_overview);
+    private void showHideGip() {
+        LinearLayout gipLayout = findViewById(R.id.gip_layout);
+        TextView scoreOverview = findViewById(R.id.score_overview);
+        ProgressBar progressBar = findViewById(R.id.subject_progress_bar);
+
+        int totalLevels = mSubject.getLevels().length;
+        progressBar.setMax(totalLevels);
+
         if (mSubjectData.getLevelNum() == -1) {
-            gip_layout.setVisibility(View.GONE);
-            score_overview.setText(" ");
+            gipLayout.setVisibility(View.GONE);
+            scoreOverview.setText(R.string.score_overview_ready);
+            progressBar.setProgress(0);
         } else {
-            gip_layout.setVisibility(View.VISIBLE);
+            gipLayout.setVisibility(View.VISIBLE);
             int correct = mSubjectData.getTotalCorrect();
             int incorrect = mSubjectData.getTotalIncorrect();
 
-            int highest = mSubjectData.getHighestLevelNum() + 1;
-            int levs = mSubject.getLevels().length;
-            if (highest>levs) {
-                highest = levs;  // in case an upgrade reduces the number of levels in a subject
-            }
+            int highest = Math.min(mSubjectData.getHighestLevelNum() + 1, totalLevels);
+            int clearedCount = mSubjectData.getSubjectCompleted() ? totalLevels : mSubjectData.getHighestLevelNum();
+            progressBar.setProgress(Math.min(clearedCount, totalLevels));
 
             int tscore = mSubjectData.getTotalPoints();
             if (correct + incorrect > 0) {
-                String score = getString(R.string.score_overview, highest, correct, (correct + incorrect), tscore);
-                score_overview.setText(score);
+                scoreOverview.setText(getString(R.string.score_overview, highest, correct, (correct + incorrect), tscore, totalLevels));
+            } else {
+                scoreOverview.setText(R.string.score_overview_ready);
             }
         }
     }
 
-
     @Override
     public void onClick(View view) {
+        Object tag = view.getTag();
+        if (!(tag instanceof Integer)) {
+            return;
+        }
+        int levelIdx = (Integer) tag;
         Intent intent = new Intent(this, mSubject.getActivityclass());
-        if ((int) view.getTag() != -1) {
+        if (levelIdx != -1) {
             intent.putExtra(SubjectBaseActivity.START_AT_ZERO, true);
-            intent.putExtra(SubjectBaseActivity.LEVELNUM, (int) view.getTag());
+            intent.putExtra(SubjectBaseActivity.LEVELNUM, levelIdx);
         }
         intent.putExtra(MainActivity.USERNAME, username);
         intent.putExtra(MainActivity.SUBJECTCODE, mSubjectCode);
         startActivity(intent);
     }
-
-
-
 }

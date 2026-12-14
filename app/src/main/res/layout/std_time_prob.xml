@@ -2,31 +2,32 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <TextView
-        android:text="@string/what_time_is_it"
+        android:id="@+id/txt_time_header"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/txt_time_header"
-        android:textSize="22sp"
         android:gravity="center_horizontal"
-        android:layout_marginEnd="8dp"
-        android:layout_marginStart="8dp" />
+        android:text="@string/what_time_is_it"
+        android:textColor="@color/text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <ImageView
+        android:id="@+id/timeimage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/timeimage"
-        android:gravity="center_horizontal"
-        android:layout_marginEnd="8dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginTop="10dp"
         android:contentDescription="@string/clock" />
 
     <TextView
+        android:id="@+id/timeHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/timeHint"
+        android:layout_marginTop="6dp"
+        android:fontFamily="monospace"
         android:gravity="center_horizontal"
-        android:layout_marginEnd="8dp"
-        android:layout_marginStart="8dp"
-        android:ems="5" />
+        android:minHeight="24dp"
+        android:textColor="@color/status_bonus"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
 </merge>

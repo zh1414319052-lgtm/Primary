@@ -1,12 +1,9 @@
 package com.quaap.primary.base.component;
 
 import android.content.Context;
-import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
-
-import com.quaap.primary.R;
 
 import java.util.Locale;
 
@@ -14,6 +11,7 @@ import java.util.Locale;
  * Created by tom on 12/18/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (English locale selection for spelling words & non-hanging failure handling).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,96 +26,135 @@ import java.util.Locale;
 public class TextToVoice implements TextToSpeech.OnInitListener {
     private TextToSpeech mTts = null;
     private final Context mContext;
-    private boolean isInit = false;
+    private volatile boolean isInit = false;
+    private volatile boolean initFailed = false;
 
-    private float mPitch = .8f;
-    private float mSpeed = .6f;
+    private float mPitch = 0.9f;
+    private float mSpeed = 0.75f;
     private int utterid = 0;
-    private VoiceReadyListener mFil;
-    private boolean fullyInited;
+    private volatile VoiceReadyListener mFil;
+    private volatile boolean fullyInited = false;
 
     public TextToVoice(Context context) {
-        mContext = context;
+        mContext = context.getApplicationContext();
         try {
-            Log.d("TextToVoice", "started " + System.currentTimeMillis());
             mTts = new TextToSpeech(mContext, this);
-
-            setPitch(mPitch);
-            setSpeed(mSpeed);
             mTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override
                 public void onStart(String s) {
-
                 }
 
                 @Override
                 public void onDone(String s) {
-                    //Log.d("TextToSpeech", "Done!" +  System.currentTimeMillis());
+                    VoiceReadyListener listener = mFil;
                     if (!fullyInited) {
                         fullyInited = true;
-                        if (mFil != null) mFil.onVoiceReady(TextToVoice.this);
+                        if (listener != null) listener.onVoiceReady(TextToVoice.this);
                     } else {
-                        if (mFil != null) mFil.onSpeakComplete(TextToVoice.this);
+                        if (listener != null) listener.onSpeakComplete(TextToVoice.this);
                     }
                 }
 
                 @Override
+                @Deprecated
                 public void onError(String s) {
-                    Log.e("TextToSpeech", "Error with " + s);
-                    if (mFil != null) mFil.onError(TextToVoice.this);
+                    handleTtsError(s);
+                }
+
+                @Override
+                public void onError(String utteranceId, int errorCode) {
+                    handleTtsError(utteranceId + " (code=" + errorCode + ")");
                 }
             });
-
-
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("TextToVoice", "Failed creating TTS engine", e);
+            initFailed = true;
+        }
+    }
+
+    private void handleTtsError(String detail) {
+        Log.e("TextToVoice", "TTS error: " + detail);
+        VoiceReadyListener listener = mFil;
+        if (listener != null) {
+            listener.onError(TextToVoice.this);
         }
     }
 
     @Override
     public void onInit(int status) {
-        if (status == TextToSpeech.SUCCESS) {
-            int result = mTts.setLanguage(Locale.getDefault());
-            isInit = true;
+        if (status == TextToSpeech.SUCCESS && mTts != null) {
+            setPitch(mPitch);
+            setSpeed(mSpeed);
+
+            int result = mTts.setLanguage(Locale.US);
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = mTts.setLanguage(Locale.ENGLISH);
+            }
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                result = mTts.setLanguage(Locale.getDefault());
+            }
 
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-
-                Log.e("error", "This Language is not supported");
+                Log.w("TextToVoice", "English TTS language data unavailable");
+                initFailed = true;
+                VoiceReadyListener listener = mFil;
+                if (listener != null) {
+                    listener.onError(this);
+                }
+                return;
             }
-            Log.d("TextToSpeech", "Initialization Suceeded! " + System.currentTimeMillis());
 
-            speak(mContext.getString(R.string.voice_ready) + ",");
+            isInit = true;
+            fullyInited = true;
+            initFailed = false;
+            VoiceReadyListener listener = mFil;
+            if (listener != null) {
+                listener.onVoiceReady(this);
+            }
         } else {
-            Log.e("error", "Initialization Failed! " + status);
+            Log.e("TextToVoice", "Initialization failed: " + status);
+            initFailed = true;
+            VoiceReadyListener listener = mFil;
+            if (listener != null) {
+                listener.onError(this);
+            }
         }
     }
 
     public void shutDown() {
         isInit = false;
         fullyInited = false;
+        mFil = null;
         if (mTts != null) {
-            mTts.shutdown();
+            try {
+                mTts.shutdown();
+            } catch (Exception ignored) {
+            }
             mTts = null;
         }
     }
 
     public void speak(String text) {
-        // Log.d("TextToSpeech", text + " " +  System.currentTimeMillis());
-        if (isInit) {
-            if (Build.VERSION.SDK_INT >= 21) {
-                mTts.speak(text, TextToSpeech.QUEUE_ADD, null, "utt" + utterid);
-            } else {
-                mTts.speak(text, TextToSpeech.QUEUE_ADD, null);
-            }
-            utterid++;
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        if (isInit && mTts != null) {
+            mTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "utt" + (utterid++));
         } else {
-            Log.e("error", "TTS Not Initialized");
+            Log.w("TextToVoice", "TTS not initialized when speaking: " + text);
+            VoiceReadyListener listener = mFil;
+            if (listener != null) {
+                listener.onError(this);
+            }
         }
     }
 
     public void stop() {
-        if (fullyInited) {
-            mTts.stop();
+        if (mTts != null && isInit) {
+            try {
+                mTts.stop();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -127,7 +164,9 @@ public class TextToVoice implements TextToSpeech.OnInitListener {
 
     private void setPitch(float pitch) {
         mPitch = pitch;
-        mTts.setPitch(pitch);
+        if (mTts != null) {
+            mTts.setPitch(pitch);
+        }
     }
 
     public float getSpeed() {
@@ -136,17 +175,22 @@ public class TextToVoice implements TextToSpeech.OnInitListener {
 
     private void setSpeed(float speed) {
         mSpeed = speed;
-        mTts.setSpeechRate(speed);
+        if (mTts != null) {
+            mTts.setSpeechRate(speed);
+        }
     }
 
     public boolean isReady() {
         return fullyInited;
     }
 
+    public boolean isFailed() {
+        return initFailed;
+    }
+
     public void setVoiceReadyListener(VoiceReadyListener fil) {
         mFil = fil;
     }
-
 
     public interface VoiceReadyListener {
         void onVoiceReady(TextToVoice ttv);

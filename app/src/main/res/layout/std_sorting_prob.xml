@@ -1,21 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
 
     <TextView
-        android:text="@string/sort_the_values"
+        android:id="@+id/sort_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/sort_label"
         android:gravity="center_horizontal"
-        android:textSize="24sp" />
+        android:text="@string/sort_the_values"
+        android:textColor="@color/text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/sort_tip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_horizontal"
+        android:text="@string/sort_tap_tip"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
 
     <GridLayout
-        android:layout_width="match_parent"
+        android:id="@+id/sort_area"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/sort_area">
-
-    </GridLayout>
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="14dp"
+        android:alignmentMode="alignBounds" />
 
 </LinearLayout>

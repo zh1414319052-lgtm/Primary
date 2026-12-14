@@ -4,6 +4,7 @@ package com.quaap.primary.math;
  * Created by tom on 12/15/16.
  * <p>
  * Copyright (C) 2016   Tom Kliethermes
+ * Modified 2026 for Haoke Community Edition (localized short description).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,6 +16,7 @@ package com.quaap.primary.math;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
+
 import android.content.Context;
 
 import com.quaap.primary.R;
@@ -40,62 +42,56 @@ public class BasicMathLevel extends StdLevel {
     public BasicMathLevel(int subjectkey, MathOp maxMathOp, int maxNum, Negatives negatives, int rounds, InputMode inputMode) {
         this(subjectkey, maxMathOp, maxMathOp, maxNum, negatives, rounds, inputMode);
     }
+
     public BasicMathLevel(int subjectkey, MathOp maxMathOp, MathOp minMathOp, int maxNum, Negatives negatives, int rounds, InputMode inputMode) {
         this(subjectkey, maxMathOp, minMathOp, maxNum, negatives, rounds, false, inputMode);
     }
+
     public BasicMathLevel(int subjectkey, MathOp maxMathOp, MathOp minMathOp, int maxNum, Negatives negatives, int rounds, boolean doubles, InputMode inputMode) {
         super(subjectkey, rounds, inputMode);
-
         mMaxMathOp = maxMathOp;
         mMinMathOp = minMathOp;
         mMaxNum = maxNum;
         mNegatives = negatives;
         mDoubles = doubles;
-
     }
 
     @Override
     public String getDescription(Context context) {
         String ops = getOpsStr(context);
         String max = (mNegatives != Negatives.None ? "\u00B1" : "") + mMaxNum;
-        return ops + " / " +(getDoubles()?context.getString(R.string.doubles):"")+ context.getString(R.string.max, max) + ". " + getInputModeString(context);
-
+        return ops + " · " + (getDoubles() ? context.getString(R.string.doubles) : "") + context.getString(R.string.max, max);
     }
 
     @Override
     public String getShortDescription(Context context) {
-        String ops = getOpsSymStr();
-        if (mMaxMathOp == mMinMathOp) {
-            ops = mMaxMathOp.name();
-        }
+        String ops = (mMaxMathOp == mMinMathOp)
+                ? context.getString(mMaxMathOp.getResId())
+                : getOpsSymStr();
         String max = (mNegatives != Negatives.None ? "\u00B1" : "") + mMaxNum;
-        return context.getString(R.string.max, max) + ". " + ops;
+        return context.getString(R.string.max, max) + " · " + ops;
     }
 
     private String getOpsStr(Context context) {
-        String ops = "";
+        StringBuilder ops = new StringBuilder();
         for (MathOp m : MathOp.values()) {
             if (m.ordinal() >= mMinMathOp.ordinal() && m.ordinal() <= mMaxMathOp.ordinal()) {
-                ops += context.getString(m.getResId());
-                if (m.ordinal() < mMaxMathOp.ordinal()) {
-                    ops += ", ";
-                }
+                if (ops.length() > 0) ops.append(" / ");
+                ops.append(context.getString(m.getResId()));
             }
         }
-        return ops;
+        return ops.toString();
     }
 
     private String getOpsSymStr() {
-        String ops = "";
+        StringBuilder ops = new StringBuilder();
         for (MathOp m : MathOp.values()) {
             if (m.ordinal() >= mMinMathOp.ordinal() && m.ordinal() <= mMaxMathOp.ordinal()) {
-                ops += m.toString();
-                if (m.ordinal() < mMaxMathOp.ordinal()) {
-                    ops += ", ";
-                }
+                if (ops.length() > 0) ops.append(" ");
+                ops.append(m.toString());
             }
         }
-        return ops;
+        return ops.toString();
     }
 
     public MathOp getMaxMathOp() {
@@ -117,10 +113,4 @@ public class BasicMathLevel extends StdLevel {
     public boolean getDoubles() {
         return mDoubles;
     }
-
-
-//    public int getMaxNum(int prevCorrect) {
-//        return (int)(mMaxNum * ((double)Math.max(prevCorrect, mRounds/5.0)/mRounds));
-//    }
-
 }

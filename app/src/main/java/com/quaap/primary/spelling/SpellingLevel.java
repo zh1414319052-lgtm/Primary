@@ -10,6 +10,7 @@ import com.quaap.primary.base.component.InputMode;
  * Created by tom on 12/18/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (localized short description).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,23 +27,20 @@ public class SpellingLevel extends StdLevel {
     private final int mWordlistId;
     private final int mMaxwordlength;
 
-
     public SpellingLevel(int subjectkey, int wordlistid, int maxwordlength, int rounds, InputMode inputMode) {
         super(subjectkey, rounds, inputMode);
         mWordlistId = wordlistid;
         mMaxwordlength = maxwordlength;
-
     }
-
 
     @Override
     public String getDescription(Context context) {
-        return context.getString(R.string.length, mMaxwordlength) + " " + getInputModeString(context);
+        return context.getString(R.string.length, mMaxwordlength);
     }
 
     @Override
     public String getShortDescription(Context context) {
-        return "Wl: " + mMaxwordlength;
+        return context.getString(R.string.word_len_short, mMaxwordlength);
     }
 
     public int getmWordlistId() {

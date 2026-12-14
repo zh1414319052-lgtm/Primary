@@ -1,7 +1,8 @@
 package com.quaap.primary.base.data;
 
 import android.content.Context;
-import android.os.Build;
+
+import androidx.core.content.ContextCompat;
 
 import com.quaap.primary.R;
 
@@ -28,7 +29,6 @@ public enum SubjectGroup {
     Music("Mu", R.string.group_mu, R.color.group_color_mu),
     Art("Ar", R.string.group_ar, R.color.group_color_ar);
 
-
     private final String mCode;
     private final int mResId;
     private final int mColorResId;
@@ -44,16 +44,10 @@ public enum SubjectGroup {
     }
 
     public int getColor(Context context) {
-        if (Build.VERSION.SDK_INT >= 23) {
-            return context.getColor(mColorResId);
-        } else {
-            return context.getResources().getColor(mColorResId);
-        }
+        return ContextCompat.getColor(context, mColorResId);
     }
 
     public String getText(Context context) {
         return context.getString(mResId);
     }
-
-
 }

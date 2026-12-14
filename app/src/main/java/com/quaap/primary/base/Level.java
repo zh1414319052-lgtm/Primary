@@ -2,13 +2,11 @@ package com.quaap.primary.base;
 
 import android.content.Context;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * Created by tom on 12/15/16.
  * <p>
  * Copyright (C) 2016   Tom Kliethermes
+ * Modified 2026 for Haoke Community Edition (removed leaking static level counter).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,21 +20,17 @@ import java.util.Map;
  */
 public abstract class Level {
 
-    private final static Map<Integer, Integer> nextlevelnum = new HashMap<>();
     private final int mRounds;
-    private final int mLevel;
+    private int mLevel = 1;
     private final int mSubjectkey;
 
     Level(int subjectkey, int rounds) {
         mSubjectkey = subjectkey;
         mRounds = rounds;
-        synchronized (nextlevelnum) {
-            Integer lnum = nextlevelnum.get(mSubjectkey);
-            if (lnum == null) lnum = 0;
-            lnum++;
-            nextlevelnum.put(mSubjectkey, lnum);
-            mLevel = lnum;
-        }
+    }
+
+    public void setLevelNum(int levelNum) {
+        mLevel = levelNum;
     }
 
     public abstract String getDescription(Context context);
@@ -49,5 +43,9 @@ public abstract class Level {
 
     public int getRounds() {
         return mRounds;
+    }
+
+    public int getSubjectkey() {
+        return mSubjectkey;
     }
 }

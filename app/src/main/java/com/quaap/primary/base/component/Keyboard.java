@@ -1,24 +1,20 @@
 package com.quaap.primary.base.component;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.graphics.Point;
 import android.graphics.Typeface;
-import android.os.Build;
+import android.text.Editable;
 import android.util.TypedValue;
-import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
 import com.quaap.primary.R;
 
-import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,6 +22,7 @@ import java.util.Map;
  * Created by tom on 12/29/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (fixes Issue #8 key clipping, column math, empty top row, and selection bounds).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,12 +36,10 @@ import java.util.Map;
  */
 public class Keyboard {
 
-
     private static final String KEY_BACKSP = "\u0008";
     private static final String KEY_DONE = "\n";
     private final Context mContext;
-
-    private final Map<String,String> mKeyMap = new HashMap<>();
+    private final Map<String, String> mKeyMap = new HashMap<>();
 
     private Keyboard(Context context) {
         mContext = context;
@@ -52,15 +47,16 @@ public class Keyboard {
 
     private Keyboard(Context context, Map<String, String> keyMap) {
         mContext = context;
-        mKeyMap.putAll(keyMap);
+        if (keyMap != null) {
+            mKeyMap.putAll(keyMap);
+        }
     }
-
 
     public synchronized static void showKeyboard(Context context, final EditText editText, ViewGroup parentlayout) {
         new Keyboard(context).showKeyboard(editText, parentlayout);
     }
 
-    public synchronized static void showKeyboard(Context context, final EditText editText, ViewGroup parentlayout, Map<String,String> keyMap) {
+    public synchronized static void showKeyboard(Context context, final EditText editText, ViewGroup parentlayout, Map<String, String> keyMap) {
         new Keyboard(context, keyMap).showKeyboard(editText, parentlayout);
     }
 
@@ -68,83 +64,65 @@ public class Keyboard {
         new Keyboard(context).showNumberpad(editText, parentlayout);
     }
 
-    public synchronized static void showNumberpad(Context context, final EditText editText, ViewGroup parentlayout, Map<String,String> keyMap) {
+    public synchronized static void showNumberpad(Context context, final EditText editText, ViewGroup parentlayout, Map<String, String> keyMap) {
         new Keyboard(context, keyMap).showNumberpad(editText, parentlayout);
     }
 
     public synchronized static void hideKeys(ViewGroup parentlayout) {
-        parentlayout.removeAllViews();
-
+        if (parentlayout != null) {
+            parentlayout.removeAllViews();
+        }
     }
 
     private void showKeyboard(final EditText editText, ViewGroup parentlayout) {
         String[] keys = mContext.getResources().getStringArray(R.array.keyboard_keys);
-        int rows = mContext.getResources().getInteger(R.integer.keyboard_rows);
-
-        showKeys(editText, parentlayout, keys, rows);
+        int rows = Math.max(1, mContext.getResources().getInteger(R.integer.keyboard_rows));
+        showKeys(editText, parentlayout, keys, rows, false);
     }
-
 
     private void showNumberpad(final EditText editText, ViewGroup parentlayout) {
         String[] keys = mContext.getResources().getStringArray(R.array.keypad_keys);
-        int rows = mContext.getResources().getInteger(R.integer.keypad_rows);
-
-        showKeys(editText, parentlayout, keys, rows);
+        int rows = Math.max(1, mContext.getResources().getInteger(R.integer.keypad_rows));
+        showKeys(editText, parentlayout, keys, rows, true);
     }
 
-    private void showKeys(final EditText editText, ViewGroup parentlayout, String[] keys, int rows) {
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            editText.setShowSoftInputOnFocus(false);
-        } else {
-            try {
-                final Method method = EditText.class.getMethod(
-                        "setShowSoftInputOnFocus"
-                        , boolean.class);
-                method.setAccessible(true);
-                method.invoke(editText, false);
-            } catch (Exception e) {
-                // ignore
-            }
+    public static int computeColumnCount(int totalKeys, int rows) {
+        if (rows <= 0) {
+            return Math.max(1, totalKeys);
         }
+        return Math.max(1, (totalKeys + rows - 1) / rows);
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, dp, mContext.getResources().getDisplayMetrics()));
+    }
+
+    private void showKeys(final EditText editText, ViewGroup parentlayout, String[] keys, int rows, boolean isNumpad) {
+        editText.setShowSoftInputOnFocus(false);
 
         parentlayout.removeAllViews();
         LinearLayout glayout = new LinearLayout(mContext);
         glayout.setOrientation(LinearLayout.VERTICAL);
-        glayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        glayout.setBackgroundColor(Color.WHITE);
-        glayout.setPadding(2, 2, 2, 2);
+        glayout.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        glayout.setBackgroundResource(R.drawable.bg_card_alt);
+        int pad = dpToPx(4);
+        glayout.setPadding(pad, pad, pad, pad);
 
-        WindowManager wm = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
-        Display display = wm.getDefaultDisplay();
-        Point size = new Point();
-        display.getSize(size);
+        int cols = computeColumnCount(keys.length, rows);
+        int keyHeight = dpToPx(isNumpad ? 52 : 48);
+        int keyMargin = dpToPx(isNumpad ? 3 : 2);
+        int textSp = isNumpad ? 20 : 16;
 
-        int cols = keys.length / rows;
-        if (keys.length % 2 != 0) cols += 1;
-
-//        float xfac = .95f;
-//        int orientation = mContext.getResources().getConfiguration().orientation;
-//        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-//            xfac = .83f;
-//        }
-
-//        int keywidth = (int) (size.x / cols * xfac);
-//        int keyheight = (int) (keywidth * 1.4);
-//
-//        if (keyheight > 100) keyheight = 100;
-
-        System.out.println("size: " + size.x + ", " + size.y);
-
-        LinearLayout rowlayout = new LinearLayout(mContext);
-        rowlayout.setOrientation(LinearLayout.HORIZONTAL);
-        glayout.addView(rowlayout);
-        int num=0;
-        for (String k : keys) {
-
-            if (num++ % cols == 0) {
+        LinearLayout rowlayout = null;
+        for (int num = 0; num < keys.length; num++) {
+            String k = keys[num];
+            if (num % cols == 0) {
                 rowlayout = new LinearLayout(mContext);
                 rowlayout.setOrientation(LinearLayout.HORIZONTAL);
+                rowlayout.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 glayout.addView(rowlayout);
             }
 
@@ -153,56 +131,87 @@ public class Keyboard {
             }
 
             TextView key = new TextView(mContext);
-
-            key.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, keyHeight, 1f);
+            lp.setMargins(keyMargin, keyMargin, keyMargin, keyMargin);
+            key.setLayoutParams(lp);
             key.setClickable(true);
-            key.setPadding(4, 4, 4, 4);
+            key.setFocusable(true);
             key.setGravity(Gravity.CENTER);
-            key.setBackgroundResource(android.R.drawable.btn_default_small);
-            //key.setTextSize((int) (keyheight / 3.5));
-            key.setTextSize(TypedValue.COMPLEX_UNIT_DIP,18);
+            key.setSingleLine(true);
+            key.setIncludeFontPadding(false);
+            key.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
             key.setTypeface(null, Typeface.BOLD);
-            //key.setMinimumWidth(0);
-            //key.setMinimumHeight(0);
-            //key.setHeight(keyheight);
-            //key.setWidth(keywidth);
 
-            if (k.equals(KEY_BACKSP)) {
-                key.setText("\u2190");
-                //key.setWidth(keywidth+5);
-            } else if (k.equals(KEY_DONE)) {
+            if (KEY_BACKSP.equals(k)) {
+                key.setText("\u232B");
+                key.setBackgroundResource(R.drawable.bg_key_back);
+                key.setTextColor(ContextCompat.getColor(mContext, R.color.text_primary));
+                key.setContentDescription(mContext.getString(R.string.clear_input));
+            } else if (KEY_DONE.equals(k)) {
                 key.setText("\u2713");
-                key.setTextColor(Color.rgb(0, 160, 0));
-                //key.setWidth(keywidth+5);
-            } else if (k.equals(" ")) {
+                key.setBackgroundResource(R.drawable.bg_key_done);
+                key.setTextColor(ContextCompat.getColor(mContext, R.color.text_on_primary));
+                key.setContentDescription(mContext.getString(R.string.done));
+            } else if (" ".equals(k)) {
                 key.setText("\u2423");
+                key.setBackgroundResource(R.drawable.bg_key_normal);
+                key.setTextColor(ContextCompat.getColor(mContext, R.color.text_primary));
             } else {
                 key.setText(k);
+                key.setBackgroundResource(R.drawable.bg_key_normal);
+                key.setTextColor(ContextCompat.getColor(mContext, R.color.text_primary));
             }
-            key.setTag(k);
-            key.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    String k = (String) view.getTag();
-                    if (k.equals(KEY_BACKSP)) {
-                        editText.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL));
-                    } else if (k.equals(KEY_DONE)) {
-                        editText.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
-                    } else {
-                        editText.getText().insert(editText.getSelectionStart(), k);
 
-
-                    }
-
-                }
-            });
-            rowlayout.addView(key);
+            final String keyVal = k;
+            key.setTag(keyVal);
+            key.setOnClickListener(view -> handleKeyPress(editText, keyVal));
+            if (rowlayout != null) {
+                rowlayout.addView(key);
+            }
         }
 
         parentlayout.addView(glayout);
-
         editText.requestFocus();
     }
 
+    private void handleKeyPress(EditText editText, String k) {
+        if (editText == null || k == null) {
+            return;
+        }
+        Editable editable = editText.getText();
+        if (editable == null) {
+            return;
+        }
+        if (KEY_DONE.equals(k)) {
+            editText.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
+            editText.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
+            return;
+        }
+
+        int selStart = editText.getSelectionStart();
+        int selEnd = editText.getSelectionEnd();
+        int len = editable.length();
+        if (selStart < 0 || selStart > len) {
+            selStart = len;
+        }
+        if (selEnd < 0 || selEnd > len) {
+            selEnd = selStart;
+        }
+        int start = Math.min(selStart, selEnd);
+        int end = Math.max(selStart, selEnd);
+
+        if (KEY_BACKSP.equals(k)) {
+            if (start != end) {
+                editable.delete(start, end);
+                editText.setSelection(start);
+            } else if (start > 0) {
+                editable.delete(start - 1, start);
+                editText.setSelection(start - 1);
+            }
+        } else {
+            editable.replace(start, end, k);
+            int nextPos = Math.min(editable.length(), start + k.length());
+            editText.setSelection(nextPos);
+        }
+    }
 }

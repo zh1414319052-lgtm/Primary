@@ -4,6 +4,7 @@ package com.quaap.primary.partsofspeech.plurals;
  * Created by tom on 12/15/16.
  * <p>
  * Copyright (C) 2016   Tom Kliethermes
+ * Modified 2026 for Haoke Community Edition (guaranteed distinct distractors & null safety).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,30 +16,30 @@ package com.quaap.primary.partsofspeech.plurals;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
+
 import android.os.Bundle;
-import android.util.Log;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.quaap.primary.R;
 import com.quaap.primary.base.StdGameActivity;
-import com.quaap.primary.base.StdLevel;
 import com.quaap.primary.base.SubjectBaseActivity;
 import com.quaap.primary.base.component.InputMode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 public class PluralActivity extends StdGameActivity
         implements SubjectBaseActivity.AnswerGivenListener<String>,
         SubjectBaseActivity.AnswerTypedListener {
 
-
-    private final int numanswers = 4;
+    private static final int NUM_ANSWERS = 4;
 
     private List<String> words;
     private String word;
@@ -56,18 +57,12 @@ public class PluralActivity extends StdGameActivity
         super.onCreate(savedInstanceState);
 
         words = Arrays.asList(getResources().getStringArray(R.array.common_nouns));
-
         unpluralMap = getResources().getStringArray(R.array.unplural);
-
         wordScores = getResources().getStringArray(R.array.plural_word_scores);
-
         pluralsMap = arrayPairsToMap(getResources().getStringArray(R.array.plurals));
-
-
     }
 
     private Map<String, String> arrayPairsToMap(String[] array) {
-
         if (array.length % 2 != 0) {
             throw new IllegalArgumentException("array to map must have even number of elements");
         }
@@ -80,183 +75,151 @@ public class PluralActivity extends StdGameActivity
 
     @Override
     protected void onPause() {
-
-        if (word!=null) {
+        if (word != null && !isLevelCompletedPending()) {
             saveLevelValue("word", word);
         }
         super.onPause();
     }
 
     @Override
-    protected void onResume() {
-
-        super.onResume();
-        if (isLandscape() && ((StdLevel) getLevel()).getInputMode() == InputMode.Input) {
-            LinearLayout problem_area = findViewById(R.id.problem_area);
-            problem_area.setOrientation(LinearLayout.HORIZONTAL);
-        }
-
-    }
-
-    @Override
-    protected void onShowLevel() {
-        super.onShowLevel();
-
-
-    }
-
-    @Override
     protected void onShowProbImpl() {
-
         PluralLevel level = (PluralLevel) getLevel();
         word = getSavedLevelValue("word", (String) null);
-        if (word == null) {
+        if (word == null || !pluralsMap.containsKey(word)) {
             int tries = 0;
             do {
                 int score;
+                int innerTries = 0;
                 do {
                     word = words.get(getRand(words.size() - 1));
                     score = scoreWord(word);
-                    //System.out.println(word + " " + score + " " + pluralsMap.containsKey(word));
-                }
-                while (!pluralsMap.containsKey(word) || (getRand(10) > 2 && score < 2) || (getRand(10) > 3 && score < 3)); //try to get tricky words
+                } while (innerTries++ < 200 && (!pluralsMap.containsKey(word)
+                        || (getRand(10) > 2 && score < 2)
+                        || (getRand(10) > 3 && score < 3)));
+            } while (tries++ < 200 && (word.length() < level.getMinWordLength()
+                    || word.length() > level.getMaxWordLength()
+                    || seenProblem(word)));
 
+            if (!pluralsMap.containsKey(word)) {
+                word = pluralsMap.keySet().iterator().next();
             }
-            while (tries++ < 200 && (word.length() < level.getMinWordLength() || word.length() > level.getMaxWordLength() || seenProblem(word)));
         } else {
             deleteSavedLevelValue("word");
         }
 
         int score = scoreWord(word);
-        if (((PluralLevel) getLevel()).getInputMode() == InputMode.Buttons) {
-            setFasttimes(800 + score*100, 900 + score*250, 1000 + score*320);
+        if (level.getInputMode() == InputMode.Buttons) {
+            setFasttimes(800 + score * 100, 900 + score * 250, 1000 + score * 320);
         } else {
-            setFasttimes(900 + score*100, 1100 + score*300, 1400 + score*500);
+            setFasttimes(900 + score * 100, 1100 + score * 300, 1400 + score * 500);
         }
 
-
         answer = pluralsMap.get(word);
-        Log.d("plural", word + " -> " + answer);
 
         TextView plural = findViewById(R.id.txtplural);
         plural.setText(capitalize(word));
-
 
         final TextView hint = findViewById(R.id.plurHint);
         hint.setText("");
 
         if (level.getInputMode() == InputMode.Buttons) {
             List<String> answers = getAnswerChoices(answer);
-
             makeChoiceButtons(getAnswerArea(), answers, this);
-
         } else if (level.getInputMode() == InputMode.Input) {
-
             makeInputBox(getAnswerArea(), getKeysArea(), this, INPUTTYPE_TEXT, 6, 0, word);
-
             startHint(word.length());
-
         } else {
             throw new IllegalArgumentException("Unknown inputMode! " + level.getInputMode());
         }
-
     }
 
     @Override
     public boolean onAnswerTyped(String answer) {
+        if (answer == null || answer.trim().isEmpty()) {
+            return false;
+        }
         return onAnswerGiven(answer);
     }
 
     @Override
-    public boolean onAnswerGiven(String answer) {
-
-        boolean isright = answer.toLowerCase().trim().equals(this.answer.toLowerCase());
-
-        answerDone(isright, word, this.answer, answer.trim());
-
+    public boolean onAnswerGiven(String userAnswer) {
+        if (this.answer == null || userAnswer == null) return false;
+        boolean isright = userAnswer.trim().toLowerCase(Locale.US).equals(this.answer.toLowerCase(Locale.US));
+        answerDone(isright, word, this.answer, userAnswer.trim());
         return isright;
     }
 
-    /**
-     *  Calculate the points from the current problem
-     *  By default this is based on simply the level number.
-     *
-     *  Override this in each activity.
-     *
-     *  Range, in general:
-     *    difficulty 1:   1 - 50
-     *    difficulty 2:   up to 100
-     *    difficulty 3:   up to 200
-     *    difficulty 4:   up to 500
-     *    difficulty 5:   up to 1000
-     *
-     * @return the points for the current problem
-     */
     @Override
     protected int onCalculatePoints() {
-        float scoremult = answer.length() - getHintTicks();
-
-        if (scoremult<=0) {  //if the hint is fully shown, give partial credit.
-            scoremult=.3f;
+        int ansLen = answer != null ? answer.length() : 1;
+        float scoremult = ansLen - getHintTicks();
+        if (scoremult <= 0) {
+            scoremult = .3f;
         }
         return super.onCalculatePoints() + (int) (1 + word.length() * scoreWord(word) * scoremult);
     }
 
-
     private List<String> getAnswerChoices(String realanswer) {
-        List<String> answers = new ArrayList<>();
+        Set<String> answers = new LinkedHashSet<>();
         answers.add(realanswer);
-        int maxtries = unpluralMap.length;
-        int tries;
-        do {
-            String badspell;
-            tries = 0;
-            do {
-                badspell = unplural(word);
-            } while (tries++ < maxtries && answers.contains(badspell));
-            if (tries < maxtries) {
+
+        int maxtries = Math.max(40, unpluralMap.length * 2);
+        int tries = 0;
+        while (answers.size() < NUM_ANSWERS && tries++ < maxtries) {
+            String badspell = unplural(word);
+            if (badspell != null && !badspell.isEmpty() && !badspell.equalsIgnoreCase(realanswer)) {
                 answers.add(badspell);
             }
+        }
 
-        } while (answers.size() < numanswers && tries < maxtries);
+        // Deterministic fallback plural suffixes
+        String[] fallbacks = {word + "s", word + "es", word + "ies", word + "en"};
+        for (String fb : fallbacks) {
+            if (answers.size() >= NUM_ANSWERS) break;
+            if (!fb.equalsIgnoreCase(realanswer)) {
+                answers.add(fb);
+            }
+        }
 
-        Collections.shuffle(answers);
-        return answers;
+        List<String> list = new ArrayList<>(answers);
+        if (list.size() > NUM_ANSWERS) {
+            list = new ArrayList<>(list.subList(0, NUM_ANSWERS));
+        }
+        Collections.shuffle(list);
+        return list;
     }
 
     @Override
     protected void onPerformHint(int hintTick) {
+        if (answer == null) return;
         final TextView hint = findViewById(R.id.plurHint);
         if (hintTick < answer.length()) {
-
-            hint.setText(answer.substring(0, hintTick+1));
-
+            hint.setText(getString(R.string.hint_label, answer.substring(0, hintTick + 1)));
         } else {
             cancelHint();
         }
         super.onPerformHint(hintTick);
-
     }
 
-    private String unplural(String word) {
-
-        for (int j = 0; j < 1; j++) {
-            int i = ((int) (Math.random() * ((unpluralMap.length - 1) / 2)) * 2);
-            word = word.replaceFirst(unpluralMap[i], unpluralMap[i + 1]);
+    private String unplural(String w) {
+        if (unpluralMap == null || unpluralMap.length < 2) {
+            return w;
         }
-        return word;
+        int pairCount = unpluralMap.length / 2;
+        int i = ((int) (Math.random() * pairCount)) * 2;
+        try {
+            return w.replaceFirst(unpluralMap[i], unpluralMap[i + 1]);
+        } catch (Exception e) {
+            return w;
+        }
     }
 
     private int scoreWord(String candidate) {
-
         for (int difflevel = wordScores.length - 1; difflevel >= 0; difflevel--) {
             if (candidate.matches(wordScores[difflevel])) {
                 return difflevel + 1;
             }
-
         }
-
         return 1;
     }
-
 }

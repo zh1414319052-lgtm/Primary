@@ -3,6 +3,8 @@ package com.quaap.primary.base.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.quaap.primary.R;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -18,6 +20,7 @@ import static android.content.Context.MODE_PRIVATE;
  * Created by tom on 12/20/16.
  * <p>
  * Copyright (C) 2016  tom
+ * Modified 2026 for Haoke Community Edition (defensive StringSet copies, canonical default user key, avatar cleanup).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,6 +34,7 @@ import static android.content.Context.MODE_PRIVATE;
  */
 public class AppData {
 
+    public static final String DEFAULT_USER_KEY = "Default";
     private static final String USERS_KEY = "users";
     private final SharedPreferences mPrefs;
 
@@ -38,7 +42,7 @@ public class AppData {
     private final Map<String, UserData> users = new HashMap<>();
 
     private AppData(Context context) {
-        mContext = context;
+        mContext = context.getApplicationContext();
         mPrefs = mContext.getSharedPreferences("app", MODE_PRIVATE);
     }
 
@@ -47,12 +51,25 @@ public class AppData {
     }
 
     public static UserData.Subject getSubjectForUser(Context context, String username, String subject) {
-        return AppData.getAppData(context).getUser(username).getSubjectForUser(subject);
+        if (username == null || subject == null) {
+            return null;
+        }
+        UserData user = AppData.getAppData(context).getUser(username);
+        return user != null ? user.getSubjectForUser(subject) : null;
     }
 
-    public static <T extends Comparable> List<T> sort(Collection<T> collection) {
-        List<T> list = new ArrayList<>(collection);
+    public static String getDisplayName(Context context, String username) {
+        if (username == null) {
+            return "";
+        }
+        if (DEFAULT_USER_KEY.equals(username)) {
+            return context.getString(R.string.defaultUserName);
+        }
+        return username;
+    }
 
+    public static <T extends Comparable<? super T>> List<T> sort(Collection<T> collection) {
+        List<T> list = new ArrayList<>(collection);
         Collections.sort(list);
         return list;
     }
@@ -66,22 +83,33 @@ public class AppData {
     }
 
     public String getLastSelectedUser(String defaultname) {
-        return mPrefs.getString("lastselecteduser", defaultname);
+        String last = mPrefs.getString("lastselecteduser", defaultname);
+        if (last != null && getUsersSet().contains(last)) {
+            return last;
+        }
+        return defaultname;
     }
 
     public List<String> listUsers() {
-        return sort(getUsersSet());
+        List<String> sorted = sort(getUsersSet());
+        if (sorted.remove(DEFAULT_USER_KEY)) {
+            sorted.add(0, DEFAULT_USER_KEY);
+        }
+        return sorted;
     }
 
     private Set<String> getUsersSet() {
-
-        Set<String> usernames = new TreeSet<>();
-        usernames = mPrefs.getStringSet(USERS_KEY, usernames);
-        return usernames;
+        Set<String> stored = mPrefs.getStringSet(USERS_KEY, null);
+        if (stored == null) {
+            return new TreeSet<>();
+        }
+        return new TreeSet<>(stored);
     }
 
     public UserData addUser(String username, String avatar) {
-
+        if (username == null || username.trim().isEmpty()) {
+            return null;
+        }
         Set<String> usernames = getUsersSet();
         if (usernames.contains(username)) {
             return null;
@@ -90,9 +118,20 @@ public class AppData {
         mPrefs.edit().putStringSet(USERS_KEY, usernames).apply();
 
         UserData user = getUser(username);
-        user.setAvatar(avatar);
-
+        if (avatar != null && !avatar.isEmpty()) {
+            user.setAvatar(avatar);
+        }
         return user;
+    }
+
+    public void ensureDefaultUser() {
+        Set<String> usernames = getUsersSet();
+        if (!usernames.contains(DEFAULT_USER_KEY)) {
+            addUser(DEFAULT_USER_KEY, UserData.avatars[0]);
+        } else {
+            UserData def = getUser(DEFAULT_USER_KEY);
+            setAvatarInUse(def.getAvatar(), true);
+        }
     }
 
     private boolean avatarInUse(String avatar) {
@@ -118,14 +157,17 @@ public class AppData {
     }
 
     public boolean deleteUser(String username) {
-        if (username == null) {
+        if (username == null || DEFAULT_USER_KEY.equals(username)) {
             return false;
+        }
+        UserData user = getUser(username);
+        if (user != null) {
+            user.delete();
         }
         users.remove(username);
 
         Set<String> usernames = getUsersSet();
-        if (usernames.contains(username)) {
-            usernames.remove(username);
+        if (usernames.remove(username)) {
             mPrefs.edit().putStringSet(USERS_KEY, usernames).apply();
             return true;
         }
@@ -139,11 +181,16 @@ public class AppData {
     public List<String> getUnusedAvatars(String additional) {
         List<String> avatarlist = new ArrayList<>();
         for (String avatar : UserData.avatars) {
-            if (!avatarInUse(avatar)) {
+            if (!avatarInUse(avatar) || avatar.equals(additional)) {
                 avatarlist.add(avatar);
             }
         }
-        if (additional != null) avatarlist.add(additional);
+        if (additional != null && !avatarlist.contains(additional)) {
+            avatarlist.add(additional);
+        }
+        if (avatarlist.isEmpty()) {
+            Collections.addAll(avatarlist, UserData.avatars);
+        }
         Collections.sort(avatarlist);
         return avatarlist;
     }

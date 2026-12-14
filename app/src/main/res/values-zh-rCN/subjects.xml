@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_m">数学</string>
+    <string name="group_sc">科学</string>
+    <string name="group_tm">时间与时钟</string>
+    <string name="group_la">英语语文</string>
+    <string name="group_mu">音乐</string>
+    <string name="group_ar">美术</string>
+
+    <string name="subject_m1_name">基础加减 (25以内)</string>
+    <string name="subject_m1_desc">加法与减法口算练习，数值范围 0 至 25。</string>
+
+    <string name="subject_m2_name">基础乘除 (12以内)</string>
+    <string name="subject_m2_desc">乘法与除法口算练习，乘数与商在 12 以内。</string>
+
+    <string name="subject_m3_name">正负加减 (±25)</string>
+    <string name="subject_m3_desc">包含负数的加减法练习，数值范围 -25 至 25。</string>
+
+    <string name="subject_m4_name">正负乘除 (±12)</string>
+    <string name="subject_m4_desc">包含负数的乘除法练习，数值范围 -12 至 12。</string>
+
+    <string name="subject_m5_name">四则综合挑战</string>
+    <string name="subject_m5_desc">包含正负数的加减乘除综合大题库（每关 100 题）。</string>
+
+    <string name="subject_m6_name">数字排序 0–9</string>
+    <string name="subject_m6_desc">将一位数字按从小到大排列。</string>
+
+    <string name="subject_m7_name">数字排序 0–99</string>
+    <string name="subject_m7_desc">将两位数按从小到大排列。</string>
+
+    <string name="subject_m8_name">数字排序 0–999</string>
+    <string name="subject_m8_desc">将三位数按从小到大排列。</string>
+
+    <string name="subject_m9_name">进阶数字排序</string>
+    <string name="subject_m9_desc">更多三位数的综合排序挑战。</string>
+
+    <string name="subject_t1_name">认识时钟（精确）</string>
+    <string name="subject_t1_desc">读取指针时钟的准确时刻（从整点到精确分钟）。</string>
+
+    <string name="subject_t2_name">认识时钟（口语）</string>
+    <string name="subject_t2_desc">用日常口语读取指针时钟的大致时间（如三点半、差一刻四点）。</string>
+
+    <string name="subject_sp1_name">英语拼写 1–5 字母</string>
+    <string name="subject_sp1_desc">听发音拼写常用英语单词（3 至 5 个字母）。</string>
+
+    <string name="subject_sp2_name">英语拼写 6–8 字母</string>
+    <string name="subject_sp2_desc">听发音拼写常用英语单词（6 至 8 个字母）。</string>
+
+    <string name="subject_sp3_name">英语拼写 9+ 字母</string>
+    <string name="subject_sp3_desc">听发音拼写较长英语单词（9 个字母及以上）。</string>
+
+    <string name="subject_eng1_name">英语复数 1</string>
+    <string name="subject_eng1_desc">常见英语名词单数变复数基础练习。</string>
+
+    <string name="subject_eng2_name">英语复数 2</string>
+    <string name="subject_eng2_desc">较长及不规则英语名词复数进阶练习。</string>
+</resources>

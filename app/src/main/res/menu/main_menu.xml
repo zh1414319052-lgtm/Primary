@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item android:title="@string/all_scores"
-        android:id="@+id/menu_scores" />
-    <item android:title="@string/settings"
-        android:id="@+id/menu_settings" />
-    <item android:title="@string/about"
-        android:id="@+id/menu_about" />
+    <item
+        android:id="@+id/menu_scores"
+        android:icon="@drawable/ic_scores"
+        android:title="@string/all_scores"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/menu_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/menu_about"
+        android:icon="@drawable/ic_info"
+        android:title="@string/about"
+        app:showAsAction="never" />
 </menu>
