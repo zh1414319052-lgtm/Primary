@@ -3,6 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/menu_scratchpad"
+        android:icon="@drawable/ic_draw"
+        android:title="@string/scratchpad_open"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_scores"
         android:icon="@drawable/ic_scores"
         android:title="@string/all_scores"

@@ -54,4 +54,23 @@
 
     <string name="subject_eng2_name">英语复数 2</string>
     <string name="subject_eng2_desc">较长及不规则英语名词复数进阶练习。</string>
+
+    <string name="subject_mb1_name">括号填空</string>
+    <string name="subject_mb1_desc">逆向求未知数练习，如 8 + ( ) = 15、( ) × 6 = 42。</string>
+
+    <string name="subject_mc1_name">大小比较</string>
+    <string name="subject_mc1_desc">数字与算式比大小（如 45 ○ 54、7+8 ○ 16），支持负数进阶。</string>
+
+    <string name="subject_mr1_name">余数与混合运算</string>
+    <string name="subject_mr1_desc">有余数的除法及含括号的两步四则混合运算练习。</string>
+
+    <string name="subject_t3_name">互动拨表盘</string>
+    <string name="subject_t3_desc">根据目标时刻手动拖动表针拨出正确时间，理解时针与分针联动。</string>
+
+    <string name="subject_tm1_name">元角分与找零</string>
+    <string name="subject_tm1_desc">人民币元角分单位换算与日常购物找零口算练习。</string>
+
+    <string name="subject_tu1_name">常用单位换算</string>
+    <string name="subject_tu1_desc">长度（米/分米/厘米/毫米）、时间（时/分/秒）与重量（千克/克）换算。</string>
+
 </resources>

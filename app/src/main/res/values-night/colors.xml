@@ -43,4 +43,5 @@
     <color name="clock_minute_hand">#4ADE80</color>
     <color name="clock_tick_minor">#52627A</color>
     <color name="clock_text">#F1F5F9</color>
+    <color name="scratchpad_bg">#EB131720</color>
 </resources>

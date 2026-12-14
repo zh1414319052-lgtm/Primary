@@ -31,13 +31,37 @@
             android:parentActivityName=".base.SubjectMenuActivity" />
 
         <activity
-            android:name=".timemoney.TimeActivity"
+            android:name=".math.ExtraMathActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".base.SubjectMenuActivity" />
+
+        <activity
+            android:name=".math.CompareActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:parentActivityName=".base.SubjectMenuActivity" />
 
         <activity
             android:name=".math.SortingActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".base.SubjectMenuActivity" />
+
+        <activity
+            android:name=".timemoney.TimeActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".base.SubjectMenuActivity" />
+
+        <activity
+            android:name=".timemoney.InteractiveClockActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".base.SubjectMenuActivity" />
+
+        <activity
+            android:name=".timemoney.MoneyUnitsActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:parentActivityName=".base.SubjectMenuActivity" />
@@ -53,6 +77,34 @@
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:parentActivityName=".base.SubjectMenuActivity" />
+
+        <activity
+            android:name=".MistakeNotebookActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".MistakePracticeActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".MistakeNotebookActivity" />
+
+        <activity
+            android:name=".CustomPracticeActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".SprintActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".WorksheetExportActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
 
         <activity
             android:name=".AboutActivity"

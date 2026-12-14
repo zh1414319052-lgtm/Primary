@@ -140,4 +140,139 @@
     <string name="about_haoke_tools">Haoke Tools</string>
     <string name="about_haoke_tools_desc">haoke.org · Open in browser</string>
     <string name="about_open_link_failed">No browser app found to open this link</string>
+
+    
+    <string name="quick_tools_title">Learning Tools</string>
+    <string name="tool_mistakes">Mistakes</string>
+    <string name="tool_mistakes_count">Mistakes (%d)</string>
+    <string name="tool_custom">Custom Drill</string>
+    <string name="tool_sprint">Timed Sprint</string>
+    <string name="tool_pdf">A4 Worksheet</string>
+    <string name="daily_goal_title">Today\'s Goal</string>
+    <string name="daily_goal_progress">%1$d / %2$d questions</string>
+    <string name="daily_goal_done">Goal met!</string>
+    <string name="daily_streak_days">%d-day streak</string>
+
+    
+    <string name="scratchpad_title">Scratchpad</string>
+    <string name="scratchpad_open">Open scratchpad</string>
+    <string name="scratchpad_undo">Undo</string>
+    <string name="scratchpad_clear">Clear</string>
+    <string name="scratchpad_close">Close</string>
+
+    
+    <string name="parent_check_title">Parent Verification</string>
+    <string name="parent_check_msg">Solve to enable \"Unlock All Levels\":\n%1$d × %2$d = ?</string>
+    <string name="parent_check_hint">Enter answer</string>
+    <string name="parent_check_wrong">Incorrect answer. Setting unchanged.</string>
+    <string name="parent_check_ok">All levels unlocked!</string>
+    <string name="confirm">Confirm</string>
+
+    
+    <string name="mistake_book_title">Mistake Notebook</string>
+    <string name="mistake_empty">No recorded mistakes yet! Keep practicing—any missed questions will automatically appear here for focused review.</string>
+    <string name="mistake_summary">%d questions to master (get right twice in a row to clear)</string>
+    <string name="mistake_practice_btn">Practice Mistakes (%d)</string>
+    <string name="mistake_clear_all">Clear All</string>
+    <string name="mistake_clear_confirm">Clear all saved mistakes for this learner?</string>
+    <string name="mistake_item_meta">Answer: %1$s · Your last: %2$s · Missed %3$d× · Mastery %4$d/2</string>
+    <string name="mistake_practice_title">Mistake Review</string>
+    <string name="mistake_mastered_toast">Mastered &amp; removed!</string>
+    <string name="mistake_review_done_title">Review Complete!</string>
+    <string name="mistake_review_done_msg">Answered %1$d/%2$d correctly. Mastered %3$d mistakes.</string>
+    <string name="mistake_your_answer">Your answer</string>
+
+    
+    <string name="custom_title">Custom Arithmetic Drill</string>
+    <string name="custom_ops_label">Question Types</string>
+    <string name="custom_op_blank">Fill Blank ( )</string>
+    <string name="custom_op_compare">Compare &lt; = &gt;</string>
+    <string name="custom_range_label">Number Range</string>
+    <string name="custom_count_label">Question Count</string>
+    <string name="custom_mode_label">Answer Mode</string>
+    <string name="custom_negatives">Include negative numbers</string>
+    <string name="custom_start_btn">Start Drill</string>
+    <string name="custom_select_one_op">Please select at least one question type</string>
+    <string name="custom_done_title">Custom Drill Complete!</string>
+    <string name="custom_done_msg">Score: %1$d/%2$d (%3$s) · Time: %4$ds</string>
+    <string name="custom_again">Practice Again</string>
+    <string name="custom_export_pdf">Export as A4 PDF</string>
+    <string name="custom_progress">Question %1$d / %2$d</string>
+
+    
+    <string name="sprint_title">Timed Speed Sprint</string>
+    <string name="sprint_duration_label">Duration</string>
+    <string name="sprint_60s">60 sec</string>
+    <string name="sprint_120s">120 sec</string>
+    <string name="sprint_preset_label">Difficulty Preset</string>
+    <string name="sprint_preset_add20">Add/Sub ≤20</string>
+    <string name="sprint_preset_add100">Add/Sub ≤100</string>
+    <string name="sprint_preset_mul12">Mul/Div ≤12</string>
+    <string name="sprint_preset_mixed">Mixed 4 Ops</string>
+    <string name="sprint_best_record">Best record: %1$d right (%2$.1f/min)</string>
+    <string name="sprint_no_record">No record yet—set your first speed benchmark!</string>
+    <string name="sprint_start_btn">Start Sprint</string>
+    <string name="sprint_time_left">%ds left</string>
+    <string name="sprint_score_live">Right: %1$d · Wrong: %2$d</string>
+    <string name="sprint_done_title">Time\'s Up!</string>
+    <string name="sprint_new_record">New Personal Best!</string>
+    <string name="sprint_done_msg">Correct: %1$d · Accuracy: %2$s · Speed: %3$.1f / min</string>
+
+    
+    <string name="pdf_title">A4 Printable Worksheet</string>
+    <string name="pdf_subtitle">Generate a neat A4 arithmetic sheet with an optional answer key page—ideal for paper practice.</string>
+    <string name="pdf_include_answers">Include answer key page</string>
+    <string name="pdf_generate_btn">Generate &amp; Save PDF</string>
+    <string name="pdf_doc_header">Primary · Arithmetic Worksheet</string>
+    <string name="pdf_doc_answer_header">Primary · Answer Key</string>
+    <string name="pdf_doc_meta">Learner: %1$s   Date: %2$s   Time: ________   Score: ______ / %3$d</string>
+    <string name="pdf_saved_ok">Saved A4 worksheet PDF (%d questions)!</string>
+    <string name="pdf_saved_fail">Failed to save PDF file</string>
+
+    
+    <string name="compare_prompt">Choose &lt;, =, or &gt;</string>
+    <string name="blank_prompt">Find the missing number</string>
+    <string name="mixed_prompt">Calculate the result</string>
+    <string name="remainder_prompt">Enter quotient and remainder</string>
+    <string name="remainder_format_hint">Quotient … Remainder (e.g. 3...2)</string>
+    <string name="remainder_choice_fmt">%1$d … %2$d</string>
+    <string name="remainder_q_label">Quotient</string>
+    <string name="remainder_r_label">Remainder</string>
+    <string name="level_desc_blank_addsub">Missing addend / subtrahend (up to %d)</string>
+    <string name="level_desc_blank_muldiv">Missing factor / divisor (up to %d)</string>
+    <string name="level_desc_compare_num">Compare numbers up to %d</string>
+    <string name="level_desc_compare_neg">Compare signed numbers (±%d)</string>
+    <string name="level_desc_compare_expr">Compare expressions (up to %d)</string>
+    <string name="level_desc_remainder">Division with remainders (divisor ≤ %d)</string>
+    <string name="level_desc_mixed_ops">Two-step mixed operations</string>
+    <string name="level_desc_mixed_paren">Mixed operations with parentheses</string>
+
+    <string name="money_prompt">Calculate the amount</string>
+    <string name="unit_prompt">Convert the unit</string>
+    <string name="level_desc_money_convert">Currency unit conversion</string>
+    <string name="level_desc_money_change">Shopping &amp; making change</string>
+    <string name="level_desc_unit_length">Length (m / dm / cm / mm)</string>
+    <string name="level_desc_unit_time">Time (hr / min / sec)</string>
+    <string name="level_desc_unit_mass">Mass (kg / g)</string>
+    <string name="level_desc_unit_mixed">Mixed unit conversions</string>
+
+    <string name="iclock_prompt">Set the clock to:</string>
+    <string name="iclock_tip">Drag the minute hand or use quick step buttons below</string>
+    <string name="iclock_check_btn">Check Time</string>
+    <string name="iclock_minus_hour">-1h</string>
+    <string name="iclock_plus_hour">+1h</string>
+    <string name="iclock_minus_5m">-5m</string>
+    <string name="iclock_plus_5m">+5m</string>
+    <string name="iclock_disp_mode">Interactive dial</string>
+
+    
+    <string name="scores_chart_title">Last 7 Days Activity</string>
+    <string name="scores_chart_subtitle">Bars: questions practiced · Line: accuracy %</string>
+    <string name="scores_insights_title">Insights &amp; Focus Areas</string>
+    <string name="scores_weak_area">Needs practice: %1$s (%2$d%% accuracy)</string>
+    <string name="scores_strong_area">Strongest: %1$s (%2$d%% accuracy)</string>
+    <string name="scores_avg_speed">Average speed: %.1fs / question</string>
+    <string name="scores_open_mistakes">Review %d Mistakes</string>
+    <string name="scores_no_insights">Complete a few questions to see accuracy trends and focus suggestions.</string>
+
 </resources>

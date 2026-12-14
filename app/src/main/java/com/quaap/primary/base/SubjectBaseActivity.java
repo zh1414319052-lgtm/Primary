@@ -58,8 +58,11 @@ import com.quaap.primary.Primary;
 import com.quaap.primary.R;
 import com.quaap.primary.base.component.ActivityWriter;
 import com.quaap.primary.base.component.Keyboard;
+import com.quaap.primary.base.component.ScratchpadHelper;
 import com.quaap.primary.base.component.SoundEffects;
 import com.quaap.primary.base.data.AppData;
+import com.quaap.primary.base.data.DailyGoalManager;
+import com.quaap.primary.base.data.MistakeBook;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.base.data.UserData;
 
@@ -119,6 +122,9 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
     private String lastCompletedAccuracy = "100%";
 
     private SoundEffects soundEffects;
+    private MistakeBook mMistakeBook;
+    private DailyGoalManager mDailyGoalManager;
+    private ScratchpadHelper mScratchpadHelper;
 
     protected SubjectBaseActivity(int layoutIdtxt) {
         layoutId = layoutIdtxt;
@@ -157,6 +163,10 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
     private void showProb() {
         handler.postDelayed(() -> {
             if (!isActivityActive()) return;
+            if (mScratchpadHelper != null) {
+                mScratchpadHelper.clear();
+                mScratchpadHelper.hide();
+            }
             onBeforeShowProb();
             handler.postDelayed(() -> {
                 if (!isActivityActive()) return;
@@ -207,8 +217,11 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
             finish();
             return;
         }
+        mMistakeBook = new MistakeBook(this, username);
+        mDailyGoalManager = new DailyGoalManager(this, username);
 
         setContentView(layoutId);
+        mScratchpadHelper = new ScratchpadHelper(this);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         if (toolbar != null) {
@@ -218,6 +231,27 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         setupToolbarAndInsets(findViewById(R.id.std_game), toolbar, true);
 
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        super.onCreateOptionsMenu(menu);
+        android.view.MenuItem item = menu.findItem(R.id.menu_scratchpad);
+        if (item != null) {
+            item.setVisible(true);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() == R.id.menu_scratchpad) {
+            if (mScratchpadHelper != null) {
+                mScratchpadHelper.toggle();
+            }
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -757,9 +791,16 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         return levelnum + 1;
     }
 
-    void answerDone(boolean isright, String problem, String answer, String useranswer) {
+    protected void answerDone(boolean isright, String problem, String answer, String useranswer) {
         if (!isright) {
             soundEffects.playBad();
+        }
+        long elapsed = timeMeasured ? timespent : Math.max(0L, System.currentTimeMillis() - starttime);
+        if (mDailyGoalManager != null) {
+            mDailyGoalManager.recordAnswer(mSubjectCode, isright, elapsed);
+        }
+        if (!isright && mMistakeBook != null && problem != null && answer != null && !"sorted".equals(answer)) {
+            mMistakeBook.recordMistake(mSubjectCode, problem, answer, useranswer, null);
         }
 
         bonuses = null;

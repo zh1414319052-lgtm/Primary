@@ -18,6 +18,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.MainActivity;
 import com.quaap.primary.R;
 import com.quaap.primary.base.data.AppData;
+import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.base.data.UserData;
 
@@ -133,6 +134,7 @@ public class SubjectMenuActivity extends CommonBaseActivity implements View.OnCl
     private void showLevelButtons() {
         int highest = mSubjectData.getHighestLevelNum();
         boolean allCompleted = mSubjectData.getSubjectCompleted();
+        boolean unlockAll = DailyGoalManager.isUnlockAllEnabled(this);
 
         LinearLayout buttonLayout = findViewById(R.id.button_layout);
         buttonLayout.removeAllViews();
@@ -141,7 +143,7 @@ public class SubjectMenuActivity extends CommonBaseActivity implements View.OnCl
         for (Level level : mSubject.getLevels()) {
             View row = inflater.inflate(R.layout.item_level_row, buttonLayout, false);
             int zeroIdx = level.getLevelNum() - 1;
-            boolean unlocked = zeroIdx <= highest;
+            boolean unlocked = unlockAll || zeroIdx <= highest;
             boolean cleared = allCompleted || zeroIdx < highest;
 
             TextView badge = row.findViewById(R.id.level_num_badge);

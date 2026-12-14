@@ -27,6 +27,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -39,6 +40,8 @@ import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.SubjectMenuActivity;
 import com.quaap.primary.base.component.HorzItemList;
 import com.quaap.primary.base.data.AppData;
+import com.quaap.primary.base.data.DailyGoalManager;
+import com.quaap.primary.base.data.MistakeBook;
 import com.quaap.primary.base.data.SubjectGroup;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.base.data.UserData;
@@ -100,6 +103,67 @@ public class MainActivity extends CommonBaseActivity {
 
         Button goButton = findViewById(R.id.login_button);
         goButton.setOnClickListener(view -> startSelectedSubject());
+
+        setupQuickTools();
+    }
+
+    private void setupQuickTools() {
+        findViewById(R.id.tool_btn_mistakes).setOnClickListener(v -> launchToolActivity(MistakeNotebookActivity.class));
+        findViewById(R.id.tool_btn_custom).setOnClickListener(v -> launchToolActivity(CustomPracticeActivity.class));
+        findViewById(R.id.tool_btn_sprint).setOnClickListener(v -> launchToolActivity(SprintActivity.class));
+        findViewById(R.id.tool_btn_pdf).setOnClickListener(v -> launchToolActivity(WorksheetExportActivity.class));
+    }
+
+    private void launchToolActivity(Class<?> cls) {
+        String user = (userlist != null && userlist.hasSelected())
+                ? userlist.getSelected()
+                : appdata.getLastSelectedUser(AppData.DEFAULT_USER_KEY);
+        Intent intent = new Intent(this, cls);
+        intent.putExtra(USERNAME, user);
+        startActivity(intent);
+    }
+
+    private void updateDailyGoalAndToolBadges(String username) {
+        if (username == null) return;
+        DailyGoalManager goalMgr = new DailyGoalManager(this, username);
+        int solved = goalMgr.getTodaySolvedCount();
+        int target = goalMgr.getDailyTarget();
+        int streak = goalMgr.getStreakDays();
+
+        ProgressBar bar = findViewById(R.id.daily_goal_bar);
+        TextView txt = findViewById(R.id.daily_goal_text);
+        TextView streakBadge = findViewById(R.id.daily_streak_badge);
+
+        if (bar != null) {
+            bar.setMax(target);
+            bar.setProgress(Math.min(solved, target));
+        }
+        if (txt != null) {
+            String progress = getString(R.string.daily_goal_progress, solved, target);
+            if (solved >= target) {
+                txt.setText(progress + " · " + getString(R.string.daily_goal_done));
+                txt.setTextColor(ContextCompat.getColor(this, R.color.status_correct));
+            } else {
+                txt.setText(progress);
+                txt.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            }
+        }
+        if (streakBadge != null) {
+            if (streak > 0) {
+                streakBadge.setVisibility(View.VISIBLE);
+                streakBadge.setText(getString(R.string.daily_streak_days, streak));
+            } else {
+                streakBadge.setVisibility(View.GONE);
+            }
+        }
+
+        int mistakes = new MistakeBook(this, username).getCount();
+        TextView mistakeTxt = findViewById(R.id.tool_txt_mistakes);
+        if (mistakeTxt != null) {
+            mistakeTxt.setText(mistakes > 0
+                    ? getString(R.string.tool_mistakes_count, mistakes)
+                    : getString(R.string.tool_mistakes));
+        }
     }
 
     @Override
@@ -434,6 +498,7 @@ public class MainActivity extends CommonBaseActivity {
             deleteUserLink.setVisibility(isDefault ? View.GONE : View.VISIBLE);
 
             updateSubjectList();
+            updateDailyGoalAndToolBadges(userlist.getSelected());
             goButton.setEnabled(subjectlist != null && subjectlist.hasSelected());
             appdata.setLastSelectedUser(userlist.getSelected());
         } else {

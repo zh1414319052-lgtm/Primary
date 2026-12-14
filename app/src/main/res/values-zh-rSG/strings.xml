@@ -141,4 +141,139 @@
     <string name="about_haoke_tools">浩科工具站</string>
     <string name="about_haoke_tools_desc">haoke.org · 在外部浏览器打开</string>
     <string name="about_open_link_failed">未找到可用的系统浏览器</string>
+
+    <!-- Quick tools & Daily goal -->
+    <string name="quick_tools_title">专项工具箱</string>
+    <string name="tool_mistakes">错题本</string>
+    <string name="tool_mistakes_count">错题本 (%d)</string>
+    <string name="tool_custom">自由组题</string>
+    <string name="tool_sprint">限时冲刺</string>
+    <string name="tool_pdf">A4 打印卷</string>
+    <string name="daily_goal_title">今日打卡目标</string>
+    <string name="daily_goal_progress">已练 %1$d / %2$d 题</string>
+    <string name="daily_goal_done">已达标！</string>
+    <string name="daily_streak_days">连续 %d 天</string>
+
+    <!-- Scratchpad -->
+    <string name="scratchpad_title">手写草稿纸</string>
+    <string name="scratchpad_open">打开手写草稿纸</string>
+    <string name="scratchpad_undo">撤销</string>
+    <string name="scratchpad_clear">清空</string>
+    <string name="scratchpad_close">收起</string>
+
+    <!-- Parent lock & unlock all -->
+    <string name="parent_check_title">家长验证</string>
+    <string name="parent_check_msg">请先计算下题以开启“开放全部关卡”：\n%1$d × %2$d = ？</string>
+    <string name="parent_check_hint">输入计算结果</string>
+    <string name="parent_check_wrong">计算不正确，未修改该设置。</string>
+    <string name="parent_check_ok">已开放全部关卡！</string>
+    <string name="confirm">确认</string>
+
+    <!-- Mistake Notebook -->
+    <string name="mistake_book_title">错题本</string>
+    <string name="mistake_empty">当前没有错题记录！继续练习，答错的题目会自动收录到这里方便针对性复习。</string>
+    <string name="mistake_summary">待攻克 %d 道错题（专练中连续答对 2 次自动移出）</string>
+    <string name="mistake_practice_btn">一键专攻错题（%d 题）</string>
+    <string name="mistake_clear_all">清空错题</string>
+    <string name="mistake_clear_confirm">确定清空当前学习者的全部错题记录吗？</string>
+    <string name="mistake_item_meta">正解：%1$s · 上次错答：%2$s · 错 %3$d 次 · 掌握 %4$d/2</string>
+    <string name="mistake_practice_title">错题专练</string>
+    <string name="mistake_mastered_toast">已掌握并移出错题本！</string>
+    <string name="mistake_review_done_title">本轮错题复习完成！</string>
+    <string name="mistake_review_done_msg">答对 %1$d/%2$d 题，成功攻克并移出 %3$d 道错题。</string>
+    <string name="mistake_your_answer">输入答案</string>
+
+    <!-- Custom Drill -->
+    <string name="custom_title">自由组题口算</string>
+    <string name="custom_ops_label">选择题型（可多选）</string>
+    <string name="custom_op_blank">括号填空</string>
+    <string name="custom_op_compare">大小比较</string>
+    <string name="custom_range_label">数值范围</string>
+    <string name="custom_count_label">练习题量</string>
+    <string name="custom_mode_label">作答方式</string>
+    <string name="custom_negatives">包含负数</string>
+    <string name="custom_start_btn">开始专项练习</string>
+    <string name="custom_select_one_op">请至少勾选一种题型</string>
+    <string name="custom_done_title">自由组题完成！</string>
+    <string name="custom_done_msg">答对 %1$d/%2$d 题（正确率 %3$s）· 用时 %4$d 秒</string>
+    <string name="custom_again">再来一组</string>
+    <string name="custom_export_pdf">导出本组 A4 PDF</string>
+    <string name="custom_progress">第 %1$d / %2$d 题</string>
+
+    <!-- Timed Sprint -->
+    <string name="sprint_title">限时口算冲刺</string>
+    <string name="sprint_duration_label">倒计时长</string>
+    <string name="sprint_60s">60 秒</string>
+    <string name="sprint_120s">120 秒</string>
+    <string name="sprint_preset_label">题库预设</string>
+    <string name="sprint_preset_add20">20以内加减</string>
+    <string name="sprint_preset_add100">100以内加减</string>
+    <string name="sprint_preset_mul12">12以内乘除</string>
+    <string name="sprint_preset_mixed">四则混合</string>
+    <string name="sprint_best_record">历史最佳：答对 %1$d 题（%2$.1f 题/分）</string>
+    <string name="sprint_no_record">暂无冲刺纪录，快来创造你的首份成绩！</string>
+    <string name="sprint_start_btn">开始冲刺</string>
+    <string name="sprint_time_left">剩余 %d 秒</string>
+    <string name="sprint_score_live">答对 %1$d · 答错 %2$d</string>
+    <string name="sprint_done_title">时间到！</string>
+    <string name="sprint_new_record">刷新个人最高纪录！</string>
+    <string name="sprint_done_msg">共答对 %1$d 题 · 正确率 %2$s · 速度 %3$.1f 题/分钟</string>
+
+    <!-- A4 Worksheet PDF -->
+    <string name="pdf_title">生成 A4 打印口算卷</string>
+    <string name="pdf_subtitle">一键排版生成清晰可打印的 A4 口算练习卷，并可附带独立参考答案页，减少盯屏时间。</string>
+    <string name="pdf_include_answers">附带独立参考答案页</string>
+    <string name="pdf_generate_btn">生成并保存 A4 PDF</string>
+    <string name="pdf_doc_header">基础教育练习 · 口算练习卷</string>
+    <string name="pdf_doc_answer_header">基础教育练习 · 参考答案</string>
+    <string name="pdf_doc_meta">姓名：%1$s    日期：%2$s    用时：________    得分：______ / %3$d</string>
+    <string name="pdf_saved_ok">已保存 A4 口算卷 PDF（共 %d 题）！</string>
+    <string name="pdf_saved_fail">保存 PDF 文件失败</string>
+
+    <!-- New Math / Money / Units / Interactive Clock -->
+    <string name="compare_prompt">请选择 &lt;、= 或 &gt;</string>
+    <string name="blank_prompt">请算出括号里的数字</string>
+    <string name="mixed_prompt">请计算算式结果</string>
+    <string name="remainder_prompt">请输入商和余数</string>
+    <string name="remainder_format_hint">商……余数（如 3……2）</string>
+    <string name="remainder_choice_fmt">%1$d …… %2$d</string>
+    <string name="remainder_q_label">商</string>
+    <string name="remainder_r_label">余数</string>
+    <string name="level_desc_blank_addsub">加减法括号填空（%d 以内）</string>
+    <string name="level_desc_blank_muldiv">乘除法括号填空（%d 以内）</string>
+    <string name="level_desc_compare_num">数字大小比较（%d 以内）</string>
+    <string name="level_desc_compare_neg">正负数大小比较（±%d）</string>
+    <string name="level_desc_compare_expr">算式大小比较（%d 以内）</string>
+    <string name="level_desc_remainder">有余数的除法（除数 ≤ %d）</string>
+    <string name="level_desc_mixed_ops">两步四则混合运算</string>
+    <string name="level_desc_mixed_paren">带括号的两步混合运算</string>
+
+    <string name="money_prompt">请计算金额或找零</string>
+    <string name="unit_prompt">请完成单位换算</string>
+    <string name="level_desc_money_convert">元角分单位换算</string>
+    <string name="level_desc_money_change">购物付钱与找零计算</string>
+    <string name="level_desc_unit_length">长度换算（米 / 分米 / 厘米 / 毫米）</string>
+    <string name="level_desc_unit_time">时间换算（时 / 分 / 秒）</string>
+    <string name="level_desc_unit_mass">重量换算（千克 / 克）</string>
+    <string name="level_desc_unit_mixed">常用单位综合换算</string>
+
+    <string name="iclock_prompt">请把表盘拨到以下时刻：</string>
+    <string name="iclock_tip">直接拖动绿色分针，或点下方微调按钮拨动时钟</string>
+    <string name="iclock_check_btn">确认当前时刻</string>
+    <string name="iclock_minus_hour">-1小时</string>
+    <string name="iclock_plus_hour">+1小时</string>
+    <string name="iclock_minus_5m">-5分</string>
+    <string name="iclock_plus_5m">+5分</string>
+    <string name="iclock_disp_mode">互动拨表</string>
+
+    <!-- Scores Visualization -->
+    <string name="scores_chart_title">近 7 天练习趋势</string>
+    <string name="scores_chart_subtitle">柱形：每日题量 · 折线：当日正确率</string>
+    <string name="scores_insights_title">学习洞察与薄弱项</string>
+    <string name="scores_weak_area">建议加强：%1$s（正确率 %2$d%%）</string>
+    <string name="scores_strong_area">表现最佳：%1$s（正确率 %2$d%%）</string>
+    <string name="scores_avg_speed">平均每题用时：%.1f 秒</string>
+    <string name="scores_open_mistakes">去复习 %d 道错题</string>
+    <string name="scores_no_insights">完成任意科目答题后，这里会自动汇总正确率趋势与薄弱题型。</string>
+
 </resources>

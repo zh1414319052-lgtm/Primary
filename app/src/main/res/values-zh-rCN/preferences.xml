@@ -38,4 +38,21 @@
     <string name="export_csv_empty">暂无可导出的 CSV 记录，请先开启记录并完成练习。</string>
     <string name="export_csv_success">已成功导出 %d 行答题记录</string>
     <string name="export_csv_failed">导出 CSV 文件失败</string>
+
+    <string-array name="daily_goal_prefs">
+        <item>每天 10 题</item>
+        <item>每天 20 题（默认）</item>
+        <item>每天 30 题</item>
+        <item>每天 50 题</item>
+        <item>每天 100 题</item>
+    </string-array>
+
+    <string name="settings_cat_learning">学习目标与家长控制</string>
+    <string name="daily_goal_pref_title">每日练习目标</string>
+    <string name="unlock_all_title">开放全部关卡（跳过逐关解锁）</string>
+    <string name="unlock_all_on">已开启：所有科目的全部关卡均可直接点击练习</string>
+    <string name="unlock_all_off">已关闭：按顺序通关解锁（开启需通过简单家长计算验证）</string>
+    <string name="print_pdf_pref_title">生成 A4 打印口算卷 PDF</string>
+    <string name="print_pdf_pref_summary">自定义题型与题量，一键导出带参考答案页的 A4 练习卷</string>
+
 </resources>

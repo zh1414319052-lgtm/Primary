@@ -3,32 +3,38 @@ package com.quaap.primary;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.ThemeHelper;
 import com.quaap.primary.base.component.ActivityWriter;
+import com.quaap.primary.base.data.DailyGoalManager;
 
 import java.io.File;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Random;
 
 /**
  * Created by tom on 12/29/16.
  * <p>
  * Copyright (C) 2016  tom
- * Modified 2026 for Haoke Community Edition (migrated to AndroidX PreferenceFragmentCompat, Theme selector, SAF CSV export).
+ * Modified 2026 for Haoke Community Edition (AndroidX PreferenceFragmentCompat, Theme, Daily Goal, Parent-verified Unlock All, PDF & SAF CSV export).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -94,6 +100,28 @@ public class SettingsActivity extends CommonBaseActivity {
         public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
             setPreferencesFromResource(R.xml.preferences, rootKey);
 
+            SwitchPreferenceCompat unlockPref = findPreference(DailyGoalManager.PREF_UNLOCK_ALL);
+            if (unlockPref != null) {
+                unlockPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    boolean wantEnable = Boolean.TRUE.equals(newValue);
+                    if (!wantEnable) {
+                        return true;
+                    }
+                    showParentCheckDialog(unlockPref);
+                    return false;
+                });
+            }
+
+            Preference pdfPref = findPreference("print_pdf_action");
+            if (pdfPref != null) {
+                pdfPref.setOnPreferenceClickListener(preference -> {
+                    if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), WorksheetExportActivity.class));
+                    }
+                    return true;
+                });
+            }
+
             ListPreference themePref = findPreference(ThemeHelper.PREF_THEME);
             if (themePref != null) {
                 themePref.setOnPreferenceChangeListener((preference, newValue) -> {
@@ -125,6 +153,36 @@ public class SettingsActivity extends CommonBaseActivity {
                     return true;
                 });
             }
+        }
+
+        private void showParentCheckDialog(SwitchPreferenceCompat unlockPref) {
+            if (getContext() == null) return;
+            Random rnd = new Random();
+            int a = 13 + rnd.nextInt(7); // 13..19
+            int b = 6 + rnd.nextInt(4);  // 6..9
+            int expected = a * b;
+
+            EditText input = new EditText(getContext());
+            input.setInputType(InputType.TYPE_CLASS_NUMBER);
+            input.setHint(R.string.parent_check_hint);
+            int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+            input.setPadding(pad, pad / 2, pad, pad / 2);
+
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.parent_check_title)
+                    .setMessage(getString(R.string.parent_check_msg, a, b))
+                    .setView(input)
+                    .setPositiveButton(R.string.confirm, (dialog, which) -> {
+                        String ans = input.getText().toString().trim();
+                        if (String.valueOf(expected).equals(ans)) {
+                            unlockPref.setChecked(true);
+                            Toast.makeText(getContext(), R.string.parent_check_ok, Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(getContext(), R.string.parent_check_wrong, Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
         }
     }
 }

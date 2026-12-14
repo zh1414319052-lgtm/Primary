@@ -38,4 +38,21 @@
     <string name="export_csv_empty">No CSV records found yet. Enable CSV recording and practice first.</string>
     <string name="export_csv_success">Exported %d CSV rows successfully</string>
     <string name="export_csv_failed">Failed to export CSV file</string>
+
+    <string-array name="daily_goal_prefs">
+        <item>10 questions / day</item>
+        <item>20 questions / day (default)</item>
+        <item>30 questions / day</item>
+        <item>50 questions / day</item>
+        <item>100 questions / day</item>
+    </string-array>
+
+    <string name="settings_cat_learning">Learning &amp; Parent Controls</string>
+    <string name="daily_goal_pref_title">Daily practice goal</string>
+    <string name="unlock_all_title">Unlock all levels</string>
+    <string name="unlock_all_on">All levels in every subject are freely accessible</string>
+    <string name="unlock_all_off">Levels unlock progressively (parent check required to enable)</string>
+    <string name="print_pdf_pref_title">Generate A4 printable worksheet PDF</string>
+    <string name="print_pdf_pref_summary">Create a custom arithmetic practice sheet with answer key</string>
+
 </resources>

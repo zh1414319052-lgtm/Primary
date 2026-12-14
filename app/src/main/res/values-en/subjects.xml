@@ -56,4 +56,23 @@
 
     <string name="subject_eng2_name">English Plurals 2</string>
     <string name="subject_eng2_desc">Practice plural forms of longer and trickier English nouns.</string>
+
+    <string name="subject_mb1_name">Fill in the Blank</string>
+    <string name="subject_mb1_desc">Solve equations with a missing number, such as 8 + ( ) = 15 or ( ) × 6 = 42.</string>
+
+    <string name="subject_mc1_name">Compare &lt; = &gt;</string>
+    <string name="subject_mc1_desc">Compare numbers, signed integers, and arithmetic expressions using &lt;, =, and &gt;.</string>
+
+    <string name="subject_mr1_name">Remainders &amp; Mixed</string>
+    <string name="subject_mr1_desc">Practice division with remainders and two-step mixed operations with parentheses.</string>
+
+    <string name="subject_t3_name">Set the Clock</string>
+    <string name="subject_t3_desc">Drag the clock hands to match the target time (hours, half, quarter, 5-min, and spoken times).</string>
+
+    <string name="subject_tm1_name">Money &amp; Change</string>
+    <string name="subject_tm1_desc">Convert currency units and calculate shopping change.</string>
+
+    <string name="subject_tu1_name">Unit Conversions</string>
+    <string name="subject_tu1_desc">Convert length (m/cm/mm), time (hr/min/sec), and mass (kg/g) units.</string>
+
 </resources>

@@ -5,6 +5,33 @@
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
+        app:title="@string/settings_cat_learning">
+        <ListPreference
+            android:defaultValue="20"
+            android:entries="@array/daily_goal_prefs"
+            android:entryValues="@array/daily_goal_values"
+            android:key="daily_goal_preference"
+            android:title="@string/daily_goal_pref_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="unlock_all_levels"
+            android:summaryOff="@string/unlock_all_off"
+            android:summaryOn="@string/unlock_all_on"
+            android:title="@string/unlock_all_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="print_pdf_action"
+            android:summary="@string/print_pdf_pref_summary"
+            android:title="@string/print_pdf_pref_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
         app:title="@string/settings_cat_appearance">
         <ListPreference
             android:defaultValue="system"

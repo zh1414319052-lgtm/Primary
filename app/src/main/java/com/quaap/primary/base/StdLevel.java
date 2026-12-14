@@ -37,6 +37,8 @@ public abstract class StdLevel extends Level {
             return context.getString(R.string.disp_buttons);
         } else if (mInputMode == InputMode.Input) {
             return context.getString(R.string.disp_input);
+        } else if (mInputMode == InputMode.Dial) {
+            return context.getString(R.string.iclock_disp_mode);
         }
         return context.getString(R.string.disp_sort);
     }

@@ -4,7 +4,7 @@ package com.quaap.primary;
  * Created by tom on 12/15/16.
  * <p>
  * Copyright (C) 2016   Tom Kliethermes
- * Modified 2026 for Haoke Community Edition (card UI, localized display names, null safety, empty state).
+ * Modified 2026 for Haoke Community Edition (7-day activity/accuracy chart, weakness & speed insights, mistake review shortcut, card UI).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,6 +17,7 @@ package com.quaap.primary;
  * GNU General Public License for more details.
  */
 
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -29,8 +30,12 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.quaap.primary.base.CommonBaseActivity;
+import com.quaap.primary.base.component.WeeklyTrendChartView;
 import com.quaap.primary.base.data.AppData;
+import com.quaap.primary.base.data.DailyGoalManager;
+import com.quaap.primary.base.data.MistakeBook;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.base.data.UserData;
 
@@ -53,13 +58,20 @@ public class ScoresActivity extends CommonBaseActivity {
         subjects = Subjects.getInstance(this);
         mAppdata = AppData.getAppData(this);
         mAppdata.ensureDefaultUser();
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
         populateScores();
     }
 
     private void populateScores() {
         LinearLayout list = findViewById(R.id.scores_list);
         list.removeAllViews();
+
+        String activeUser = mAppdata.getLastSelectedUser(AppData.DEFAULT_USER_KEY);
+        addTrendAndInsightsCards(list, activeUser);
 
         List<String> users = mAppdata.listUsers();
         boolean anyRecord = false;
@@ -85,11 +97,129 @@ public class ScoresActivity extends CommonBaseActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = dp(14);
             empty.setLayoutParams(lp);
-            list.addView(empty, 0);
+            list.addView(empty);
         }
     }
 
-    private void showUserData(ViewGroup list, UserData user) {
+    private void addTrendAndInsightsCards(ViewGroup list, final String username) {
+        DailyGoalManager goalMgr = new DailyGoalManager(this, username);
+        MistakeBook mistakeBook = new MistakeBook(this, username);
+        String dispName = AppData.getDisplayName(this, username);
+
+        // 1. 7-Day Activity Chart Card
+        LinearLayout chartCard = makeCard();
+        TextView chartTitle = new TextView(this);
+        chartTitle.setText(getString(R.string.scores_chart_title) + " · " + dispName);
+        chartTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        chartTitle.setTypeface(null, Typeface.BOLD);
+        chartTitle.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        chartCard.addView(chartTitle);
+
+        TextView chartSub = new TextView(this);
+        chartSub.setText(R.string.scores_chart_subtitle);
+        chartSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        chartSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        chartSub.setPadding(0, dp(2), 0, dp(8));
+        chartCard.addView(chartSub);
+
+        WeeklyTrendChartView chart = new WeeklyTrendChartView(this);
+        chart.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(156)));
+        chart.setStats(goalMgr.getLast7Days());
+        chartCard.addView(chart);
+        list.addView(chartCard);
+
+        // 2. Insights & Weakness Card
+        LinearLayout insightCard = makeCard();
+        TextView insTitle = new TextView(this);
+        insTitle.setText(R.string.scores_insights_title);
+        insTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        insTitle.setTypeface(null, Typeface.BOLD);
+        insTitle.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+        insightCard.addView(insTitle);
+
+        List<DailyGoalManager.SubjectInsight> insights = goalMgr.getSubjectInsights();
+        int mistakeCount = mistakeBook.getCount();
+        float avgSec = goalMgr.getOverallAvgSeconds();
+
+        if (insights.isEmpty() && mistakeCount == 0) {
+            TextView none = new TextView(this);
+            none.setText(R.string.scores_no_insights);
+            none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            none.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            none.setPadding(0, dp(8), 0, 0);
+            insightCard.addView(none);
+        } else {
+            DailyGoalManager.SubjectInsight weakest = null;
+            DailyGoalManager.SubjectInsight strongest = null;
+            for (DailyGoalManager.SubjectInsight ins : insights) {
+                if (weakest == null || ins.accuracyPercent < weakest.accuracyPercent) {
+                    weakest = ins;
+                }
+                if (strongest == null || ins.accuracyPercent > strongest.accuracyPercent) {
+                    strongest = ins;
+                }
+            }
+            if (weakest != null) {
+                insightCard.addView(makeInsightLine(
+                        getString(R.string.scores_weak_area, resolveSubName(weakest.subjectCode), weakest.accuracyPercent),
+                        R.color.status_wrong, R.drawable.bg_status_pill_wrong));
+            }
+            if (strongest != null && (weakest == null || !strongest.subjectCode.equals(weakest.subjectCode))) {
+                insightCard.addView(makeInsightLine(
+                        getString(R.string.scores_strong_area, resolveSubName(strongest.subjectCode), strongest.accuracyPercent),
+                        R.color.status_correct, R.drawable.bg_status_pill_correct));
+            }
+            if (avgSec > 0f) {
+                TextView speed = new TextView(this);
+                speed.setText(getString(R.string.scores_avg_speed, avgSec));
+                speed.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                speed.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                speed.setPadding(0, dp(8), 0, 0);
+                insightCard.addView(speed);
+            }
+            if (mistakeCount > 0) {
+                MaterialButton reviewBtn = new MaterialButton(this);
+                reviewBtn.setText(getString(R.string.scores_open_mistakes, mistakeCount));
+                reviewBtn.setAllCaps(false);
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                blp.topMargin = dp(10);
+                reviewBtn.setLayoutParams(blp);
+                reviewBtn.setOnClickListener(v -> {
+                    Intent i = new Intent(this, MistakeNotebookActivity.class);
+                    i.putExtra(MainActivity.USERNAME, username);
+                    startActivity(i);
+                });
+                insightCard.addView(reviewBtn);
+            }
+        }
+        list.addView(insightCard);
+    }
+
+    private String resolveSubName(String code) {
+        Subjects.Desc desc = subjects.get(code);
+        if (desc != null) return code + " " + desc.getName(this);
+        if ("CUSTOM".equals(code)) return getString(R.string.tool_custom);
+        if ("SPRINT".equals(code)) return getString(R.string.tool_sprint);
+        return code;
+    }
+
+    private TextView makeInsightLine(String text, int colorRes, int bgRes) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setTextColor(ContextCompat.getColor(this, colorRes));
+        tv.setBackgroundResource(bgRes);
+        tv.setPadding(dp(12), dp(7), dp(12), dp(7));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    private LinearLayout makeCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.bg_card);
@@ -99,8 +229,12 @@ public class ScoresActivity extends CommonBaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cardLp.bottomMargin = dp(14);
         card.setLayoutParams(cardLp);
+        return card;
+    }
 
-        // User header row
+    private void showUserData(ViewGroup list, UserData user) {
+        LinearLayout card = makeCard();
+
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -110,8 +244,7 @@ public class ScoresActivity extends CommonBaseActivity {
         uname.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         uname.setTypeface(null, Typeface.BOLD);
         uname.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-        LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        uname.setLayoutParams(nameLp);
+        uname.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         header.addView(uname);
 
         TextView totalBadge = new TextView(this);

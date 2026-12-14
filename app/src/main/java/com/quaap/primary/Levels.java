@@ -8,6 +8,10 @@ import com.quaap.primary.base.data.SubjectGroup;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.math.BasicMathActivity;
 import com.quaap.primary.math.BasicMathLevel;
+import com.quaap.primary.math.CompareActivity;
+import com.quaap.primary.math.CompareLevel;
+import com.quaap.primary.math.ExtraMathActivity;
+import com.quaap.primary.math.ExtraMathLevel;
 import com.quaap.primary.math.MathOp;
 import com.quaap.primary.math.Negatives;
 import com.quaap.primary.math.SortingActivity;
@@ -16,6 +20,9 @@ import com.quaap.primary.partsofspeech.plurals.PluralActivity;
 import com.quaap.primary.partsofspeech.plurals.PluralLevel;
 import com.quaap.primary.spelling.SpellingActivity;
 import com.quaap.primary.spelling.SpellingLevel;
+import com.quaap.primary.timemoney.InteractiveClockActivity;
+import com.quaap.primary.timemoney.MoneyUnitsActivity;
+import com.quaap.primary.timemoney.MoneyUnitsLevel;
 import com.quaap.primary.timemoney.TimeActivity;
 import com.quaap.primary.timemoney.TimeLevel;
 
@@ -150,6 +157,38 @@ public class Levels {
                                 new BasicMathLevel(R.string.subject_m5_code, MathOp.Divide, MathOp.Plus, 12, Negatives.Allowed, 100, InputMode.Input)
                         }),
 
+                new Subjects.Desc(context, SubjectGroup.Math, R.string.subject_mb1_code, R.string.subject_mb1_name, R.string.subject_mb1_desc,
+                        ExtraMathActivity.class,
+                        new Level[]{
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_ADD_SUB, 10, 10, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_ADD_SUB, 20, 12, InputMode.Input),
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_ADD_SUB, 50, 15, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_ADD_SUB, 50, 10, InputMode.Input),
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_MUL_DIV, 9, 15, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mb1_code, ExtraMathLevel.Mode.BLANK_MUL_DIV, 12, 12, InputMode.Input),
+                        }),
+
+                new Subjects.Desc(context, SubjectGroup.Math, R.string.subject_mc1_code, R.string.subject_mc1_name, R.string.subject_mc1_desc,
+                        CompareActivity.class,
+                        new Level[]{
+                                new CompareLevel(R.string.subject_mc1_code, CompareLevel.Mode.NUMBERS, 20, 12),
+                                new CompareLevel(R.string.subject_mc1_code, CompareLevel.Mode.NUMBERS, 999, 15),
+                                new CompareLevel(R.string.subject_mc1_code, CompareLevel.Mode.SIGNED_NUMBERS, 25, 15),
+                                new CompareLevel(R.string.subject_mc1_code, CompareLevel.Mode.EXPR_ADD_SUB, 20, 15),
+                                new CompareLevel(R.string.subject_mc1_code, CompareLevel.Mode.EXPR_MUL_DIV, 12, 15),
+                        }),
+
+                new Subjects.Desc(context, SubjectGroup.Math, R.string.subject_mr1_code, R.string.subject_mr1_name, R.string.subject_mr1_desc,
+                        ExtraMathActivity.class,
+                        new Level[]{
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.REMAINDER, 6, 10, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.REMAINDER, 9, 10, InputMode.Input),
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.MIXED_TWO_STEP, 9, 12, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.MIXED_TWO_STEP, 9, 10, InputMode.Input),
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.MIXED_PAREN, 12, 12, InputMode.Buttons),
+                                new ExtraMathLevel(R.string.subject_mr1_code, ExtraMathLevel.Mode.MIXED_PAREN, 12, 10, InputMode.Input),
+                        }),
+
 
                 new Subjects.Desc(context, SubjectGroup.Math, R.string.subject_m6_code, R.string.subject_m6_name, R.string.subject_m6_desc,
                         SortingActivity.class,
@@ -212,6 +251,34 @@ public class Levels {
                                 new TimeLevel(R.string.subject_t2_code, TimeLevel.MinuteGranularity.Quarter, 10, InputMode.Buttons, true),
                                 new TimeLevel(R.string.subject_t2_code, TimeLevel.MinuteGranularity.Five, 10, InputMode.Buttons, true),
                                 new TimeLevel(R.string.subject_t2_code, TimeLevel.MinuteGranularity.One, 10, InputMode.Buttons, true),
+                        }),
+
+                new Subjects.Desc(context, SubjectGroup.TimeMoney, R.string.subject_t3_code, R.string.subject_t3_name, R.string.subject_t3_desc,
+                        InteractiveClockActivity.class,
+                        new Level[]{
+                                new TimeLevel(R.string.subject_t3_code, TimeLevel.MinuteGranularity.Hour, 8, InputMode.Dial, false),
+                                new TimeLevel(R.string.subject_t3_code, TimeLevel.MinuteGranularity.Half, 8, InputMode.Dial, false),
+                                new TimeLevel(R.string.subject_t3_code, TimeLevel.MinuteGranularity.Quarter, 10, InputMode.Dial, false),
+                                new TimeLevel(R.string.subject_t3_code, TimeLevel.MinuteGranularity.Five, 10, InputMode.Dial, false),
+                                new TimeLevel(R.string.subject_t3_code, TimeLevel.MinuteGranularity.Five, 10, InputMode.Dial, true),
+                        }),
+
+                new Subjects.Desc(context, SubjectGroup.TimeMoney, R.string.subject_tm1_code, R.string.subject_tm1_name, R.string.subject_tm1_desc,
+                        MoneyUnitsActivity.class,
+                        new Level[]{
+                                new MoneyUnitsLevel(R.string.subject_tm1_code, MoneyUnitsLevel.Mode.MONEY_CONVERT, 10, InputMode.Buttons),
+                                new MoneyUnitsLevel(R.string.subject_tm1_code, MoneyUnitsLevel.Mode.MONEY_CONVERT, 10, InputMode.Input),
+                                new MoneyUnitsLevel(R.string.subject_tm1_code, MoneyUnitsLevel.Mode.MONEY_CHANGE, 12, InputMode.Buttons),
+                        }),
+
+                new Subjects.Desc(context, SubjectGroup.TimeMoney, R.string.subject_tu1_code, R.string.subject_tu1_name, R.string.subject_tu1_desc,
+                        MoneyUnitsActivity.class,
+                        new Level[]{
+                                new MoneyUnitsLevel(R.string.subject_tu1_code, MoneyUnitsLevel.Mode.UNIT_LENGTH, 10, InputMode.Buttons),
+                                new MoneyUnitsLevel(R.string.subject_tu1_code, MoneyUnitsLevel.Mode.UNIT_TIME, 10, InputMode.Buttons),
+                                new MoneyUnitsLevel(R.string.subject_tu1_code, MoneyUnitsLevel.Mode.UNIT_MASS, 10, InputMode.Buttons),
+                                new MoneyUnitsLevel(R.string.subject_tu1_code, MoneyUnitsLevel.Mode.UNIT_MIXED, 12, InputMode.Buttons),
+                                new MoneyUnitsLevel(R.string.subject_tu1_code, MoneyUnitsLevel.Mode.UNIT_MIXED, 10, InputMode.Input),
                         }),
 
 
