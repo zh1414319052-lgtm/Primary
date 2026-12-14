@@ -132,7 +132,7 @@
 
     <string name="about_edition_badge">Haoke Community Edition</string>
     <string name="about_based_on">Community-enhanced build based on Primary (quaap/Primary).\nOriginal author: Tom Kliethermes.\nReleased under GNU GPL-3.0-or-later.</string>
-    <string name="about_privacy_note">100% offline practice · Zero permissions · No ads · No telemetry</string>
+    <string name="about_privacy_note">Offline practice · No ads · No telemetry · Signed Haoke updates only (haoke.org)</string>
     <string name="about_links_title">Project &amp; Community Links</string>
     <string name="about_upstream_repo">Upstream Source (GitHub)</string>
     <string name="about_upstream_repo_desc">github.com/quaap/Primary</string>
@@ -279,4 +279,20 @@
     <string name="scores_open_mistakes">Review %d Mistakes</string>
     <string name="scores_no_insights">Complete a few questions to see accuracy trends and focus suggestions.</string>
 
+
+    <!-- Haoke Signed Client Updates v2 -->
+    <string name="check_updates_title">Check for Haoke Updates</string>
+    <string name="check_updates_summary">Verify Ed25519-signed release feed from haoke.org</string>
+    <string name="update_dialog_title">New Haoke Edition Available</string>
+    <string name="update_dialog_version">Version %1$s</string>
+    <string name="update_notes_empty">A verified update is ready to download from Haoke Tools.</string>
+    <string name="update_action_download">Download</string>
+    <string name="update_action_version_page">View release details</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_ignore">Ignore</string>
+    <string name="update_status_checking">Checking for signed updates…</string>
+    <string name="update_status_current">You are already on the latest version</string>
+    <string name="update_status_none">No newer release is published yet</string>
+    <string name="update_status_incompatible">The newest release is not compatible with this device</string>
+    <string name="update_status_error">Unable to verify updates right now. Please try again later.</string>
 </resources>

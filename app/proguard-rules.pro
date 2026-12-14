@@ -1,17 +1,17 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /home/tom/Android/Sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Primary Haoke Edition R8 / ProGuard rules
 
-# Add any project specific keep options here:
+# Preserve SettingsFragment instantiated by AndroidX FragmentManager
+-keep class com.quaap.primary.SettingsActivity$SettingsFragment { *; }
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Preserve custom Views instantiated from XML or programmatically
+-keep public class * extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+# Preserve Subject / Level enum values used with valueOf/values
+-keepclassmembers enum com.quaap.primary.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

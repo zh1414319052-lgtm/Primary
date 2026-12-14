@@ -18,7 +18,6 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.Locale;
 
@@ -108,7 +107,7 @@ public class ActivityWriter {
         if (files == null) {
             return new File[0];
         }
-        Arrays.sort(files, Comparator.comparing(File::getName));
+        Arrays.sort(files, (a, b) -> a.getName().compareTo(b.getName()));
         return files;
     }
 

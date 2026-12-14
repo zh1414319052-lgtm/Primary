@@ -17,11 +17,9 @@ package com.quaap.primary;
  * GNU General Public License for more details.
  */
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
+import android.app.Dialog;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -29,6 +27,10 @@ import android.widget.Toast;
 
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.component.TactileMotion;
+import com.quaap.primary.updates.HaokeUpdateModels.Release;
+import com.quaap.primary.updates.HaokeUpdateModels.ResultKind;
+import com.quaap.primary.updates.HaokeUpdateRuntime;
+import com.quaap.primary.updates.UpdateAvailableDialog;
 
 public class AboutActivity extends CommonBaseActivity {
 
@@ -36,6 +38,9 @@ public class AboutActivity extends CommonBaseActivity {
     private static final String URL_UPSTREAM_REPO = "https://github.com/quaap/Primary";
     private static final String URL_UPSTREAM_ISSUES = "https://github.com/quaap/Primary/issues";
     private static final String URL_UPSTREAM_AUTHOR = "http://quaap.com/D/programming-index?from=primary";
+
+    private HaokeUpdateRuntime updateRuntime;
+    private Dialog activeUpdateDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,23 +68,70 @@ public class AboutActivity extends CommonBaseActivity {
         bindExternalLink(R.id.row_upstream_repo, URL_UPSTREAM_REPO);
         bindExternalLink(R.id.row_upstream_issues, URL_UPSTREAM_ISSUES);
         bindExternalLink(R.id.row_upstream_author, URL_UPSTREAM_AUTHOR);
+
+        updateRuntime = new HaokeUpdateRuntime(this, new HaokeUpdateRuntime.UiCallbacks() {
+            @Override
+            public boolean canPresentOfferNow() {
+                return !isFinishing() && !isDestroyed();
+            }
+
+            @Override
+            public void showUpdateOffer(Release release, HaokeUpdateRuntime runtime) {
+                if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+                    activeUpdateDialog.dismiss();
+                }
+                activeUpdateDialog = UpdateAvailableDialog.show(AboutActivity.this, release, runtime);
+            }
+
+            @Override
+            public void showManualStatus(ResultKind kind, String errorCode) {
+                if (!isFinishing() && !isDestroyed()) {
+                    UpdateAvailableDialog.showManualStatusToast(AboutActivity.this, kind);
+                }
+            }
+
+            @Override
+            public void openExternalUrl(String url) {
+                UpdateAvailableDialog.openExternalBrowser(AboutActivity.this, url);
+            }
+        });
+
+        View updateRow = findViewById(R.id.row_check_updates);
+        if (updateRow != null) {
+            TactileMotion.attachPressFeedback(updateRow);
+            updateRow.setOnClickListener(v -> {
+                Toast.makeText(AboutActivity.this, R.string.update_status_checking, Toast.LENGTH_SHORT).show();
+                updateRuntime.checkManual();
+            });
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (updateRuntime != null) {
+            updateRuntime.updateLifecycle(false, false);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+            activeUpdateDialog.dismiss();
+        }
+        activeUpdateDialog = null;
+        if (updateRuntime != null) {
+            updateRuntime.dispose();
+            updateRuntime = null;
+        }
+        super.onDestroy();
     }
 
     private void bindExternalLink(int viewId, final String url) {
         View row = findViewById(viewId);
         if (row != null) {
             TactileMotion.attachPressFeedback(row);
-            row.setOnClickListener(v -> openExternalBrowser(url));
-        }
-    }
-
-    private void openExternalBrowser(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addCategory(Intent.CATEGORY_BROWSABLE);
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.about_open_link_failed, Toast.LENGTH_SHORT).show();
+            row.setOnClickListener(v -> UpdateAvailableDialog.openExternalBrowser(AboutActivity.this, url));
         }
     }
 }

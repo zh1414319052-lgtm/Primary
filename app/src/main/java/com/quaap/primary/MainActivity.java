@@ -17,6 +17,7 @@ package com.quaap.primary;
  * GNU General Public License for more details.
  */
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -45,6 +46,10 @@ import com.quaap.primary.base.data.MistakeBook;
 import com.quaap.primary.base.data.SubjectGroup;
 import com.quaap.primary.base.data.Subjects;
 import com.quaap.primary.base.data.UserData;
+import com.quaap.primary.updates.HaokeUpdateModels.Release;
+import com.quaap.primary.updates.HaokeUpdateModels.ResultKind;
+import com.quaap.primary.updates.HaokeUpdateRuntime;
+import com.quaap.primary.updates.UpdateAvailableDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +69,8 @@ public class MainActivity extends CommonBaseActivity {
 
     private AppData appdata;
     private Subjects subjectDescs;
+    private HaokeUpdateRuntime updateRuntime;
+    private Dialog activeUpdateDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,6 +112,33 @@ public class MainActivity extends CommonBaseActivity {
         goButton.setOnClickListener(view -> startSelectedSubject());
 
         setupQuickTools();
+
+        updateRuntime = new HaokeUpdateRuntime(this, new HaokeUpdateRuntime.UiCallbacks() {
+            @Override
+            public boolean canPresentOfferNow() {
+                return !isFinishing() && !isDestroyed() && !new_user_shown;
+            }
+
+            @Override
+            public void showUpdateOffer(Release release, HaokeUpdateRuntime runtime) {
+                if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+                    activeUpdateDialog.dismiss();
+                }
+                activeUpdateDialog = UpdateAvailableDialog.show(MainActivity.this, release, runtime);
+            }
+
+            @Override
+            public void showManualStatus(ResultKind kind, String errorCode) {
+                if (!isFinishing() && !isDestroyed()) {
+                    UpdateAvailableDialog.showManualStatusToast(MainActivity.this, kind);
+                }
+            }
+
+            @Override
+            public void openExternalUrl(String url) {
+                UpdateAvailableDialog.openExternalBrowser(MainActivity.this, url);
+            }
+        });
     }
 
     private void setupHomeTopBar() {
@@ -207,6 +241,30 @@ public class MainActivity extends CommonBaseActivity {
 
         updateUserList();
         selectUser(appdata.getLastSelectedUser(AppData.DEFAULT_USER_KEY));
+        if (updateRuntime != null) {
+            updateRuntime.updateLifecycle(true, !new_user_shown);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (updateRuntime != null) {
+            updateRuntime.updateLifecycle(false, false);
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+            activeUpdateDialog.dismiss();
+        }
+        activeUpdateDialog = null;
+        if (updateRuntime != null) {
+            updateRuntime.dispose();
+            updateRuntime = null;
+        }
+        super.onDestroy();
     }
 
     private void setupCategoryFilters() {
@@ -619,12 +677,18 @@ public class MainActivity extends CommonBaseActivity {
             }
             newUserArea.setVisibility(View.VISIBLE);
             new_user_shown = true;
+            if (updateRuntime != null) {
+                updateRuntime.updateLifecycle(true, false);
+            }
             selectUser(null);
             showSteps2and3(false);
         } else {
             editingUsername = null;
             newUserArea.setVisibility(View.GONE);
             new_user_shown = false;
+            if (updateRuntime != null) {
+                updateRuntime.updateLifecycle(true, true);
+            }
         }
     }
 }

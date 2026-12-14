@@ -131,7 +131,7 @@
 
     <string name="about_edition_badge">浩科社区优化版</string>
     <string name="about_based_on">基于开源项目 Primary（quaap/Primary）的浩科社区体验优化版本。\n原作者：Tom Kliethermes。\n遵循 GNU GPL-3.0-or-later 开源协议。</string>
-    <string name="about_privacy_note">纯离线本地运行 · 零系统权限 · 无广告 · 无遥测</string>
+    <string name="about_privacy_note">离线本地学习 · 无广告无遥测 · 仅连 haoke.org 检查签名更新</string>
     <string name="about_links_title">项目与社区链接</string>
     <string name="about_upstream_repo">上游开源仓库 (GitHub)</string>
     <string name="about_upstream_repo_desc">github.com/quaap/Primary</string>
@@ -278,4 +278,20 @@
     <string name="scores_open_mistakes">去复习 %d 道错题</string>
     <string name="scores_no_insights">完成任意科目答题后，这里会自动汇总正确率趋势与薄弱题型。</string>
 
+
+    <!-- 浩科 v2 签名更新检测 -->
+    <string name="check_updates_title">检查浩科版更新</string>
+    <string name="check_updates_summary">向 haoke.org 校验 Ed25519 签名版本通知</string>
+    <string name="update_dialog_title">发现浩科版新版本</string>
+    <string name="update_dialog_version">版本 %1$s</string>
+    <string name="update_notes_empty">浩科工具站已发布经过签名校验的新版本，可前往下载更新。</string>
+    <string name="update_action_download">前往下载</string>
+    <string name="update_action_version_page">查看版本详情</string>
+    <string name="update_action_later">稍后</string>
+    <string name="update_action_ignore">忽略此版本</string>
+    <string name="update_status_checking">正在检查签名更新…</string>
+    <string name="update_status_current">当前已是最新版本</string>
+    <string name="update_status_none">暂未发布新版本</string>
+    <string name="update_status_incompatible">最新版本暂不兼容当前设备</string>
+    <string name="update_status_error">暂时无法检查更新，请稍后再试</string>
 </resources>

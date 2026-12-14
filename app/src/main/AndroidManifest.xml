@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Strictly single-origin read-only https://haoke.org signed update checks; zero telemetry/ads/accounts -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".Primary"
         android:allowBackup="true"
         android:icon="@mipmap/primary_launcher"
+        android:roundIcon="@mipmap/primary_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">

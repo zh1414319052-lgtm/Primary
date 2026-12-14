@@ -1,5 +1,6 @@
 package com.quaap.primary;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -22,6 +23,10 @@ import com.quaap.primary.base.ThemeHelper;
 import com.quaap.primary.base.component.ActivityWriter;
 import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.DailyGoalManager;
+import com.quaap.primary.updates.HaokeUpdateModels.Release;
+import com.quaap.primary.updates.HaokeUpdateModels.ResultKind;
+import com.quaap.primary.updates.HaokeUpdateRuntime;
+import com.quaap.primary.updates.UpdateAvailableDialog;
 
 import java.io.File;
 import java.io.OutputStream;
@@ -50,6 +55,8 @@ public class SettingsActivity extends CommonBaseActivity {
 
     private final ActivityResultLauncher<String> exportCsvLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), this::handleCsvExportUri);
+    private HaokeUpdateRuntime updateRuntime;
+    private Dialog activeUpdateDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -58,11 +65,66 @@ public class SettingsActivity extends CommonBaseActivity {
 
         setupTactileTopBar(findViewById(R.id.settings_root), getString(R.string.settings), true);
 
+        updateRuntime = new HaokeUpdateRuntime(this, new HaokeUpdateRuntime.UiCallbacks() {
+            @Override
+            public boolean canPresentOfferNow() {
+                return !isFinishing() && !isDestroyed();
+            }
+
+            @Override
+            public void showUpdateOffer(Release release, HaokeUpdateRuntime runtime) {
+                if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+                    activeUpdateDialog.dismiss();
+                }
+                activeUpdateDialog = UpdateAvailableDialog.show(SettingsActivity.this, release, runtime);
+            }
+
+            @Override
+            public void showManualStatus(ResultKind kind, String errorCode) {
+                if (!isFinishing() && !isDestroyed()) {
+                    UpdateAvailableDialog.showManualStatusToast(SettingsActivity.this, kind);
+                }
+            }
+
+            @Override
+            public void openExternalUrl(String url) {
+                UpdateAvailableDialog.openExternalBrowser(SettingsActivity.this, url);
+            }
+        });
+
         if (savedInstanceState == null) {
             getSupportFragmentManager()
                     .beginTransaction()
                     .replace(R.id.settings_container, new SettingsFragment())
                     .commit();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (updateRuntime != null) {
+            updateRuntime.updateLifecycle(false, false);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (activeUpdateDialog != null && activeUpdateDialog.isShowing()) {
+            activeUpdateDialog.dismiss();
+        }
+        activeUpdateDialog = null;
+        if (updateRuntime != null) {
+            updateRuntime.dispose();
+            updateRuntime = null;
+        }
+        super.onDestroy();
+    }
+
+    void requestManualUpdateCheck() {
+        if (updateRuntime != null) {
+            Toast.makeText(this, R.string.update_status_checking, Toast.LENGTH_SHORT).show();
+            updateRuntime.checkManual();
         }
     }
 
@@ -136,6 +198,16 @@ public class SettingsActivity extends CommonBaseActivity {
                 exportPref.setOnPreferenceClickListener(preference -> {
                     if (getActivity() instanceof SettingsActivity) {
                         ((SettingsActivity) getActivity()).requestCsvExport();
+                    }
+                    return true;
+                });
+            }
+
+            Preference updatePref = findPreference("check_updates_action");
+            if (updatePref != null) {
+                updatePref.setOnPreferenceClickListener(preference -> {
+                    if (getActivity() instanceof SettingsActivity) {
+                        ((SettingsActivity) getActivity()).requestManualUpdateCheck();
                     }
                     return true;
                 });

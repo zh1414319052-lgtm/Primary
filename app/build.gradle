@@ -30,6 +30,8 @@ android {
         versionCode 30301
         versionName "0.3.3-haoke.1"
         vectorDrawables.useSupportLibrary = true
+        buildConfigField "String", "HAOKE_SOFTWARE_ID", "\"d11f08b922aa94c8\""
+        buildConfigField "String", "HAOKE_UPDATE_CHANNEL", "\"stable\""
 
         resourceConfigurations += [
             "en",
@@ -62,17 +64,20 @@ android {
     buildTypes {
         debug {
             minifyEnabled false
+            buildConfigField "String", "HAOKE_UPDATE_CHANNEL", "\"qa\""
         }
         qa {
             initWith debug
             applicationIdSuffix ".qa"
             versionNameSuffix "-qa"
             minifyEnabled false
+            buildConfigField "String", "HAOKE_UPDATE_CHANNEL", "\"qa\""
             matchingFallbacks = ['debug', 'release']
         }
         release {
             minifyEnabled true
             shrinkResources true
+            buildConfigField "String", "HAOKE_UPDATE_CHANNEL", "\"stable\""
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasEnvSigning || keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.releaseConfig
