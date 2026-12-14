@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">基础教育练习</string>
-    <string name="app_subtitle">离线口算、认识时钟与英语基础练习</string>
+    <string name="app_subtitle">离线口算 · 认识时钟 · 英语</string>
 
     <string name="points">总分</string>
     <string name="today_points">今日</string>

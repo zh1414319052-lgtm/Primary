@@ -24,7 +24,7 @@
   "updateFeedUrl": "https://haoke.org/api/client-updates/v2/Android/com.quaap.primary.haoke/stable",
   "pinnedUpdateKeyId": "haoke-updates-000ef7a45a5a58d5",
   "formalApkFilename": "基础教育练习_0.3.3-haoke.1_正式版.apk",
-  "formalApkSha256": "06472f5a59a978902a0b9bf839c5aa54cb212cb941b1f2b296c2a6c85559c3c8",
-  "formalApkSizeBytes": 2876484,
+  "formalApkSha256": "2691c9ff495089273709717e59a43aeb09a3e2a7b0e6f37ffc1ea70dea0e4832",
+  "formalApkSizeBytes": 2876691,
   "userInstructionSource": "用户指令“设计相同风格的图标，做成正式版”：已完成风格B自适应应用图标、独立正式签名、Android v2 Ed25519签名更新客户端、10/10单测与0错误Lint及本地三项正式包交付；按双阶段发布规则在阶段A暂停，等待用户上传网盘后执行阶段B（网站转型与图文同步、v2通道绑定发布与GPL源码同步GitHub）。"
 }

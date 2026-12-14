@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Primary</string>
-    <string name="app_subtitle">Offline arithmetic, clocks &amp; English drills</string>
+    <string name="app_subtitle">Math · Clocks · English</string>
 
     <string name="points">Total</string>
     <string name="today_points">Today</string>
