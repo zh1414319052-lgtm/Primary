@@ -1,13 +1,14 @@
 {
   "softwareId": "d11f08b922aa94c8",
   "websiteDetailUrl": "https://www.haoke.org/software/d11f08b922aa94c8",
+  "sourceRepository": "https://github.com/zh1414319052-lgtm/Primary",
   "nameZh": "基础教育练习",
   "nameEn": "Primary",
   "sourceSkill": "apk-remote-popup",
   "editionType": "haoke_optimized",
   "deliveryStage": "formal",
-  "stageStatus": "stage_a_awaiting_cloud_upload",
-  "publicationDeferredByUser": true,
+  "stageStatus": "stage_b_published",
+  "publicationDeferredByUser": false,
   "upstreamRepo": "https://github.com/quaap/Primary",
   "upstreamVersion": "0.3.3",
   "upstreamCommit": "95bdb1d",
@@ -16,6 +17,8 @@
   "targetPlatform": "android",
   "haokeVersion": "0.3.3-haoke.1",
   "versionCode": 30301,
+  "releaseTag": "v0.3.3-haoke.1",
+  "buildCommit": "5842dda8e5b6d389f3de3ab8755f659ec14c36b3",
   "formalApplicationId": "com.quaap.primary.haoke",
   "qaApplicationId": "com.quaap.primary.haoke.qa",
   "signingAlias": "primary-haoke-release",
@@ -26,5 +29,5 @@
   "formalApkFilename": "基础教育练习_0.3.3-haoke.1_正式版.apk",
   "formalApkSha256": "2691c9ff495089273709717e59a43aeb09a3e2a7b0e6f37ffc1ea70dea0e4832",
   "formalApkSizeBytes": 2876691,
-  "userInstructionSource": "用户指令“设计相同风格的图标，做成正式版”：已完成风格B自适应应用图标、独立正式签名、Android v2 Ed25519签名更新客户端、10/10单测与0错误Lint及本地三项正式包交付；按双阶段发布规则在阶段A暂停，等待用户上传网盘后执行阶段B（网站转型与图文同步、v2通道绑定发布与GPL源码同步GitHub）。"
+  "userInstructionSource": "用户确认网盘上传与 GitHub 2FA 后完成阶段 B 全部线上发布：浩科网站转浩科优化版并同步新图标与 5 张真机截图、Android v2 签名更新通道发布（feed revision 1）、GPL 对应源码与 v0.3.3-haoke.1 标签/Release 同步至 GitHub 并回填网站 sourceCodeUrl。"
 }
