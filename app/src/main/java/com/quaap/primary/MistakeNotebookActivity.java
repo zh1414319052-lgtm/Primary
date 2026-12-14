@@ -7,6 +7,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -14,9 +15,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.quaap.primary.base.CommonBaseActivity;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.MistakeBook;
 import com.quaap.primary.base.data.Subjects;
@@ -41,11 +41,16 @@ public class MistakeNotebookActivity extends CommonBaseActivity {
         mMistakeBook = new MistakeBook(this, mUsername);
         mSubjects = Subjects.getInstance(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(AppData.getDisplayName(this, mUsername));
-        setupToolbarAndInsets(findViewById(R.id.mistake_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.mistake_root), getString(R.string.mistake_book_title), true);
+        TextView rightPill = findViewById(R.id.topbar_right_pill);
+        if (rightPill != null) {
+            rightPill.setVisibility(View.VISIBLE);
+            rightPill.setText(AppData.getDisplayName(this, mUsername));
+        }
 
-        findViewById(R.id.btn_practice_mistakes).setOnClickListener(v -> {
+        View practiceBtn = findViewById(R.id.btn_practice_mistakes);
+        TactileMotion.attachPressFeedback(practiceBtn);
+        practiceBtn.setOnClickListener(v -> {
             if (mMistakeBook.getCount() > 0) {
                 Intent intent = new Intent(this, MistakePracticeActivity.class);
                 intent.putExtra(MainActivity.USERNAME, mUsername);
@@ -53,17 +58,18 @@ public class MistakeNotebookActivity extends CommonBaseActivity {
             }
         });
 
-        findViewById(R.id.btn_clear_mistakes).setOnClickListener(v -> {
+        View clearBtn = findViewById(R.id.btn_clear_mistakes);
+        TactileMotion.attachPressFeedback(clearBtn);
+        clearBtn.setOnClickListener(v -> {
             if (mMistakeBook.getCount() == 0) return;
-            new AlertDialog.Builder(this)
+            showTactileDialog(new AlertDialog.Builder(this)
                     .setTitle(R.string.mistake_clear_all)
                     .setMessage(R.string.mistake_clear_confirm)
                     .setPositiveButton(R.string.clear, (d, w) -> {
                         mMistakeBook.clearAll();
                         refreshList();
                     })
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+                    .setNegativeButton(R.string.cancel, null));
         });
     }
 
@@ -76,7 +82,7 @@ public class MistakeNotebookActivity extends CommonBaseActivity {
     private void refreshList() {
         List<MistakeBook.MistakeItem> items = mMistakeBook.listMistakes();
         TextView summary = findViewById(R.id.mistake_summary_text);
-        MaterialButton practiceBtn = findViewById(R.id.btn_practice_mistakes);
+        Button practiceBtn = findViewById(R.id.btn_practice_mistakes);
         View actionsRow = findViewById(R.id.mistake_actions_row);
         LinearLayout container = findViewById(R.id.mistake_list_container);
         container.removeAllViews();

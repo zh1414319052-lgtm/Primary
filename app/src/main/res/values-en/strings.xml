@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Primary</string>
     <string name="app_subtitle">Offline arithmetic, clocks &amp; English drills</string>
@@ -28,6 +28,7 @@
     <string name="level_locked">Locked</string>
     <string name="level_done_tag">Cleared</string>
     <string name="level_current_tag">Current</string>
+    <string name="level_progress_short">Lv %1$d/%2$d</string>
     <string name="max">up to %s</string>
 
     <string name="defaultUserName">Default</string>
@@ -90,6 +91,8 @@
     <string name="done">Submit</string>
     <string name="invalid_number">Please enter a valid number</string>
     <string name="hint_label">Hint: %s</string>
+    <string name="voice_ready" translatable="false">Ready</string>
+
     <string name="today_score">Today %d</string>
     <string name="total_score">Total %d</string>
     <string name="what_is_the_plural">What is the plural?</string>
@@ -141,7 +144,7 @@
     <string name="about_haoke_tools_desc">haoke.org · Open in browser</string>
     <string name="about_open_link_failed">No browser app found to open this link</string>
 
-    
+    <!-- Quick tools & Daily goal -->
     <string name="quick_tools_title">Learning Tools</string>
     <string name="tool_mistakes">Mistakes</string>
     <string name="tool_mistakes_count">Mistakes (%d)</string>
@@ -153,14 +156,15 @@
     <string name="daily_goal_done">Goal met!</string>
     <string name="daily_streak_days">%d-day streak</string>
 
-    
+    <!-- Scratchpad -->
     <string name="scratchpad_title">Scratchpad</string>
+    <string name="scratchpad_short">Draft</string>
     <string name="scratchpad_open">Open scratchpad</string>
     <string name="scratchpad_undo">Undo</string>
     <string name="scratchpad_clear">Clear</string>
     <string name="scratchpad_close">Close</string>
 
-    
+    <!-- Parent lock & unlock all -->
     <string name="parent_check_title">Parent Verification</string>
     <string name="parent_check_msg">Solve to enable \"Unlock All Levels\":\n%1$d × %2$d = ?</string>
     <string name="parent_check_hint">Enter answer</string>
@@ -168,7 +172,7 @@
     <string name="parent_check_ok">All levels unlocked!</string>
     <string name="confirm">Confirm</string>
 
-    
+    <!-- Mistake Notebook -->
     <string name="mistake_book_title">Mistake Notebook</string>
     <string name="mistake_empty">No recorded mistakes yet! Keep practicing—any missed questions will automatically appear here for focused review.</string>
     <string name="mistake_summary">%d questions to master (get right twice in a row to clear)</string>
@@ -182,7 +186,7 @@
     <string name="mistake_review_done_msg">Answered %1$d/%2$d correctly. Mastered %3$d mistakes.</string>
     <string name="mistake_your_answer">Your answer</string>
 
-    
+    <!-- Custom Drill -->
     <string name="custom_title">Custom Arithmetic Drill</string>
     <string name="custom_ops_label">Question Types</string>
     <string name="custom_op_blank">Fill Blank ( )</string>
@@ -199,7 +203,7 @@
     <string name="custom_export_pdf">Export as A4 PDF</string>
     <string name="custom_progress">Question %1$d / %2$d</string>
 
-    
+    <!-- Timed Sprint -->
     <string name="sprint_title">Timed Speed Sprint</string>
     <string name="sprint_duration_label">Duration</string>
     <string name="sprint_60s">60 sec</string>
@@ -218,7 +222,7 @@
     <string name="sprint_new_record">New Personal Best!</string>
     <string name="sprint_done_msg">Correct: %1$d · Accuracy: %2$s · Speed: %3$.1f / min</string>
 
-    
+    <!-- A4 Worksheet PDF -->
     <string name="pdf_title">A4 Printable Worksheet</string>
     <string name="pdf_subtitle">Generate a neat A4 arithmetic sheet with an optional answer key page—ideal for paper practice.</string>
     <string name="pdf_include_answers">Include answer key page</string>
@@ -229,7 +233,7 @@
     <string name="pdf_saved_ok">Saved A4 worksheet PDF (%d questions)!</string>
     <string name="pdf_saved_fail">Failed to save PDF file</string>
 
-    
+    <!-- New Math / Money / Units / Interactive Clock -->
     <string name="compare_prompt">Choose &lt;, =, or &gt;</string>
     <string name="blank_prompt">Find the missing number</string>
     <string name="mixed_prompt">Calculate the result</string>
@@ -265,7 +269,7 @@
     <string name="iclock_plus_5m">+5m</string>
     <string name="iclock_disp_mode">Interactive dial</string>
 
-    
+    <!-- Scores Visualization -->
     <string name="scores_chart_title">Last 7 Days Activity</string>
     <string name="scores_chart_subtitle">Bars: questions practiced · Line: accuracy %</string>
     <string name="scores_insights_title">Insights &amp; Focus Areas</string>

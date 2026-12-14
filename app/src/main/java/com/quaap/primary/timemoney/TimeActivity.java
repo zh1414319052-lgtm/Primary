@@ -282,7 +282,8 @@ public class TimeActivity extends StdGameActivity implements SubjectBaseActivity
         int size = Math.max(200, mClockwidth);
         float centerX = size / 2f;
         float centerY = size / 2f;
-        float radius = size / 2f - size * 0.04f;
+        float bezelW = Math.max(10f, size / 22f);
+        float radius = size / 2f - bezelW * 0.85f;
 
         Paint facePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         facePaint.setColor(ContextCompat.getColor(this, R.color.clock_face));
@@ -290,29 +291,29 @@ public class TimeActivity extends StdGameActivity implements SubjectBaseActivity
 
         Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         rimPaint.setColor(ContextCompat.getColor(this, R.color.clock_rim));
-        rimPaint.setStrokeWidth(Math.max(4f, size / 65f));
+        rimPaint.setStrokeWidth(bezelW);
         rimPaint.setStyle(Paint.Style.STROKE);
 
         Paint hourHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         hourHandPaint.setColor(ContextCompat.getColor(this, R.color.clock_hour_hand));
-        hourHandPaint.setStrokeWidth(Math.max(6f, size / 34f));
+        hourHandPaint.setStrokeWidth(Math.max(9f, size / 24f));
         hourHandPaint.setStrokeCap(Paint.Cap.ROUND);
         hourHandPaint.setStyle(Paint.Style.STROKE);
 
         Paint minuteHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         minuteHandPaint.setColor(ContextCompat.getColor(this, R.color.clock_minute_hand));
-        minuteHandPaint.setStrokeWidth(Math.max(4.5f, size / 48f));
+        minuteHandPaint.setStrokeWidth(Math.max(7f, size / 32f));
         minuteHandPaint.setStrokeCap(Paint.Cap.ROUND);
         minuteHandPaint.setStyle(Paint.Style.STROKE);
 
         Paint majorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        majorTickPaint.setColor(ContextCompat.getColor(this, R.color.clock_rim));
-        majorTickPaint.setStrokeWidth(Math.max(3f, size / 110f));
+        majorTickPaint.setColor(ContextCompat.getColor(this, R.color.text_secondary));
+        majorTickPaint.setStrokeWidth(Math.max(3.5f, size / 95f));
         majorTickPaint.setStrokeCap(Paint.Cap.ROUND);
 
         Paint minorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         minorTickPaint.setColor(ContextCompat.getColor(this, R.color.clock_tick_minor));
-        minorTickPaint.setStrokeWidth(Math.max(1.5f, size / 200f));
+        minorTickPaint.setStrokeWidth(Math.max(1.8f, size / 180f));
         minorTickPaint.setStrokeCap(Paint.Cap.ROUND);
 
         Paint numberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

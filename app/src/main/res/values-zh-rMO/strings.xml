@@ -28,6 +28,7 @@
     <string name="level_locked">未解锁</string>
     <string name="level_done_tag">已通过</string>
     <string name="level_current_tag">当前</string>
+    <string name="level_progress_short">第 %1$d/%2$d 关</string>
     <string name="max">范围 %s</string>
 
     <string name="defaultUserName">默认学习者</string>
@@ -156,6 +157,7 @@
 
     <!-- Scratchpad -->
     <string name="scratchpad_title">手写草稿纸</string>
+    <string name="scratchpad_short">草稿纸</string>
     <string name="scratchpad_open">打开手写草稿纸</string>
     <string name="scratchpad_undo">撤销</string>
     <string name="scratchpad_clear">清空</string>

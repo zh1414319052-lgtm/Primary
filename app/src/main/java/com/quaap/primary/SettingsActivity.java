@@ -17,10 +17,10 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.ThemeHelper;
 import com.quaap.primary.base.component.ActivityWriter;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.DailyGoalManager;
 
 import java.io.File;
@@ -56,8 +56,7 @@ public class SettingsActivity extends CommonBaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        setupToolbarAndInsets(findViewById(R.id.settings_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.settings_root), getString(R.string.settings), true);
 
         if (savedInstanceState == null) {
             getSupportFragmentManager()
@@ -162,16 +161,23 @@ public class SettingsActivity extends CommonBaseActivity {
             int b = 6 + rnd.nextInt(4);  // 6..9
             int expected = a * b;
 
+            android.widget.FrameLayout box = new android.widget.FrameLayout(getContext());
+            int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+            box.setPadding(pad, pad / 2, pad, pad / 4);
             EditText input = new EditText(getContext());
             input.setInputType(InputType.TYPE_CLASS_NUMBER);
             input.setHint(R.string.parent_check_hint);
-            int pad = Math.round(20 * getResources().getDisplayMetrics().density);
-            input.setPadding(pad, pad / 2, pad, pad / 2);
+            input.setBackgroundResource(R.drawable.bg_input_box);
+            input.setTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.text_primary));
+            input.setHintTextColor(androidx.core.content.ContextCompat.getColor(getContext(), R.color.text_muted));
+            input.setGravity(android.view.Gravity.CENTER);
+            input.setPadding(pad / 2, pad / 2, pad / 2, pad / 2);
+            box.addView(input);
 
-            new AlertDialog.Builder(getContext())
+            AlertDialog dlg = new AlertDialog.Builder(getContext())
                     .setTitle(R.string.parent_check_title)
                     .setMessage(getString(R.string.parent_check_msg, a, b))
-                    .setView(input)
+                    .setView(box)
                     .setPositiveButton(R.string.confirm, (dialog, which) -> {
                         String ans = input.getText().toString().trim();
                         if (String.valueOf(expected).equals(ans)) {
@@ -182,7 +188,9 @@ public class SettingsActivity extends CommonBaseActivity {
                         }
                     })
                     .setNegativeButton(R.string.cancel, null)
-                    .show();
+                    .create();
+            dlg.show();
+            TactileMotion.styleDialog(dlg);
         }
     }
 }

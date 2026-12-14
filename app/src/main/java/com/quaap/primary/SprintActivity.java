@@ -21,11 +21,11 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.component.Keyboard;
 import com.quaap.primary.base.component.ScratchpadHelper;
 import com.quaap.primary.base.component.SoundEffects;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.MistakeBook;
@@ -71,9 +71,7 @@ public class SprintActivity extends CommonBaseActivity {
         mSound = ((Primary) getApplicationContext()).getSoundEffects();
         mScratchpad = new ScratchpadHelper(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(AppData.getDisplayName(this, mUsername));
-        setupToolbarAndInsets(findViewById(R.id.sprint_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.sprint_root), getString(R.string.sprint_title), true);
 
         RadioGroup rgDur = findViewById(R.id.rg_sprint_duration);
         RadioGroup rgPreset = findViewById(R.id.rg_sprint_preset);
@@ -81,7 +79,9 @@ public class SprintActivity extends CommonBaseActivity {
         rgPreset.setOnCheckedChangeListener((g, id) -> refreshBestBanner());
         refreshBestBanner();
 
-        findViewById(R.id.btn_sprint_start).setOnClickListener(v -> startSprint());
+        View startBtn = findViewById(R.id.btn_sprint_start);
+        TactileMotion.attachPressFeedback(startBtn);
+        startBtn.setOnClickListener(v -> startSprint());
 
         EditText edit = findViewById(R.id.sprint_edit_answer);
         edit.setOnEditorActionListener((v, actionId, event) -> {
@@ -164,7 +164,9 @@ public class SprintActivity extends CommonBaseActivity {
         mRightCount = 0;
         mWrongCount = 0;
         mRunning = true;
-        invalidateOptionsMenu();
+        bindTopBarScratchpad(() -> {
+            if (mScratchpad != null) mScratchpad.toggle();
+        });
 
         findViewById(R.id.sprint_config_panel).setVisibility(View.GONE);
         findViewById(R.id.sprint_live_panel).setVisibility(View.VISIBLE);
@@ -230,18 +232,20 @@ public class SprintActivity extends CommonBaseActivity {
         grid.removeAllViews();
         grid.setColumnCount(2);
         int margin = dp(6);
-        int minH = dp(58);
+        int minH = dp(72);
         for (String c : choices) {
             Button btn = new Button(this);
             btn.setText(c);
             btn.setAllCaps(false);
-            btn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+            btn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23);
             btn.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
             btn.setBackgroundResource(R.drawable.bg_choice_button);
             btn.setStateListAnimator(null);
             btn.setMinHeight(minH);
+            btn.setPadding(dp(10), dp(10), dp(10), dp(15));
             btn.setGravity(Gravity.CENTER);
+            TactileMotion.attachPressFeedback(btn);
 
             GridLayout.LayoutParams glp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED),
@@ -291,7 +295,7 @@ public class SprintActivity extends CommonBaseActivity {
     private void finishSprint() {
         mRunning = false;
         stopTimer();
-        invalidateOptionsMenu();
+        bindTopBarScratchpad(null);
         if (mSound != null) mSound.playBaba();
         if (mScratchpad != null) mScratchpad.hide();
 
@@ -304,7 +308,7 @@ public class SprintActivity extends CommonBaseActivity {
         String msg = getString(R.string.sprint_done_msg, mRightCount, pct + "%", qpm);
 
         if (isFinishing() || isDestroyed()) return;
-        new AlertDialog.Builder(this)
+        showTactileDialog(new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(msg)
                 .setCancelable(false)
@@ -313,8 +317,7 @@ public class SprintActivity extends CommonBaseActivity {
                     findViewById(R.id.sprint_config_panel).setVisibility(View.VISIBLE);
                     refreshBestBanner();
                 })
-                .setNegativeButton(R.string.back_to_home, (d, w) -> finish())
-                .show();
+                .setNegativeButton(R.string.back_to_home, (d, w) -> finish()));
     }
 
     private int dp(int v) {

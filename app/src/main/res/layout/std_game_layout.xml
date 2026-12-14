@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/std_game"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,39 +10,23 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/bg_page"
-            android:minHeight="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back"
-            app:titleTextColor="@color/text_primary" />
+        <include layout="@layout/view_tactile_topbar" />
 
-        <!-- Compact Full-Width Top HUD -->
+        <!-- Style B 3D Compact Progress HUD -->
         <LinearLayout
             android:id="@+id/scores_area"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="14dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:paddingStart="14dp"
             android:paddingTop="10dp"
             android:paddingEnd="14dp"
-            android:paddingBottom="10dp">
+            android:paddingBottom="14dp">
 
             <include layout="@layout/scores2" />
-
-            <ProgressBar
-                android:id="@+id/level_progress_bar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="6dp"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="6dp"
-                android:progressTint="@color/colorAccent" />
 
             <include layout="@layout/scores1" />
         </LinearLayout>
@@ -53,50 +36,50 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:clipToPadding="false"
             android:fillViewport="true">
 
             <LinearLayout
                 android:id="@+id/meta_center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingStart="16dp"
                 android:paddingTop="10dp"
                 android:paddingEnd="16dp"
                 android:paddingBottom="12dp">
 
+                <!-- 3D White Problem Stage Card with Vibrant Top Ribbon -->
                 <LinearLayout
                     android:id="@+id/centercol"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_stage"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:minHeight="168dp"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="18dp">
 
-                    <TextView
-                        android:id="@+id/txtstatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="32dp"
-                        android:paddingStart="16dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="4dp"
-                        android:textColor="@color/status_correct"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                    <View
+                        android:layout_width="56dp"
+                        android:layout_height="5dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/bg_pill_solid_blue" />
 
                     <LinearLayout
                         android:id="@+id/problem_area"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
                         android:visibility="invisible" />
                 </LinearLayout>
 
+                <!-- 2x2 Chunky 3D Answer Blocks or Input Box -->
                 <GridLayout
                     android:id="@+id/answer_area"
                     android:layout_width="match_parent"
@@ -104,10 +87,26 @@
                     android:layout_marginTop="14dp"
                     android:columnCount="2"
                     android:useDefaultMargins="false" />
+
+                <!-- Encouragement / Status Feedback Pill -->
+                <TextView
+                    android:id="@+id/txtstatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:minHeight="40dp"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="8dp"
+                    android:textColor="@color/status_correct"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </ScrollView>
 
-        <!-- Bottom In-App Keypad Area -->
+        <!-- Bottom Built-in 3D Toy Keypad Area -->
         <LinearLayout
             android:id="@+id/keypad_area"
             android:layout_width="match_parent"

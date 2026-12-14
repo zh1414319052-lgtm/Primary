@@ -11,7 +11,9 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -23,6 +25,7 @@ import com.quaap.primary.AboutActivity;
 import com.quaap.primary.R;
 import com.quaap.primary.ScoresActivity;
 import com.quaap.primary.SettingsActivity;
+import com.quaap.primary.base.component.TactileMotion;
 
 /**
  * Created by tom on 12/29/16.
@@ -79,17 +82,7 @@ public class CommonBaseActivity extends AppCompatActivity {
         }
     }
 
-    protected void setupToolbarAndInsets(View rootView, @Nullable MaterialToolbar toolbar, boolean showBack) {
-        if (toolbar != null) {
-            setSupportActionBar(toolbar);
-            ActionBar ab = getSupportActionBar();
-            if (ab != null) {
-                ab.setDisplayHomeAsUpEnabled(showBack);
-            }
-            if (showBack) {
-                toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-            }
-        }
+    protected void setupEdgeInsets(View rootView) {
         if (rootView != null) {
             final int origL = rootView.getPaddingLeft();
             final int origT = rootView.getPaddingTop();
@@ -102,6 +95,99 @@ public class CommonBaseActivity extends AppCompatActivity {
             });
             ViewCompat.requestApplyInsets(rootView);
         }
+    }
+
+    protected void setupToolbarAndInsets(View rootView, @Nullable MaterialToolbar toolbar, boolean showBack) {
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            ActionBar ab = getSupportActionBar();
+            if (ab != null) {
+                ab.setDisplayHomeAsUpEnabled(showBack);
+            }
+            if (showBack) {
+                toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+            }
+        }
+        setupEdgeInsets(rootView);
+    }
+
+    protected void navigateSingleTop(Class<?> target) {
+        if (target.isInstance(this)) return;
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        startActivity(intent);
+    }
+
+    protected void showTactileOverflowMenu(View anchor) {
+        if (anchor == null) return;
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
+        Menu m = popup.getMenu();
+        MenuItem scratch = m.findItem(R.id.menu_scratchpad);
+        if (scratch != null) scratch.setVisible(false);
+        if (this instanceof ScoresActivity) {
+            MenuItem mi = m.findItem(R.id.menu_scores);
+            if (mi != null) mi.setVisible(false);
+        }
+        if (this instanceof SettingsActivity) {
+            MenuItem mi = m.findItem(R.id.menu_settings);
+            if (mi != null) mi.setVisible(false);
+        }
+        if (this instanceof AboutActivity) {
+            MenuItem mi = m.findItem(R.id.menu_about);
+            if (mi != null) mi.setVisible(false);
+        }
+        popup.setOnMenuItemClickListener(this::onOptionsItemSelected);
+        popup.show();
+    }
+
+    protected void setupTactileTopBar(View rootView, CharSequence title, boolean showMore) {
+        setupEdgeInsets(rootView);
+        View backBtn = findViewById(R.id.topbar_back_btn);
+        if (backBtn != null) {
+            TactileMotion.attachPressFeedback(backBtn);
+            backBtn.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        }
+        android.widget.TextView titleTv = findViewById(R.id.topbar_title);
+        if (titleTv != null && title != null) {
+            titleTv.setText(title);
+        }
+        View moreBtn = findViewById(R.id.topbar_more_btn);
+        if (moreBtn != null) {
+            if (showMore) {
+                moreBtn.setVisibility(View.VISIBLE);
+                TactileMotion.attachPressFeedback(moreBtn);
+                moreBtn.setOnClickListener(this::showTactileOverflowMenu);
+            } else {
+                moreBtn.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    protected void setTactileTopBarTitle(CharSequence title) {
+        android.widget.TextView titleTv = findViewById(R.id.topbar_title);
+        if (titleTv != null && title != null) {
+            titleTv.setText(title);
+        }
+    }
+
+    protected void bindTopBarScratchpad(@Nullable Runnable onToggle) {
+        View btn = findViewById(R.id.topbar_scratchpad_btn);
+        if (btn == null) return;
+        if (onToggle != null) {
+            btn.setVisibility(View.VISIBLE);
+            TactileMotion.attachPressFeedback(btn);
+            btn.setOnClickListener(v -> onToggle.run());
+        } else {
+            btn.setVisibility(View.GONE);
+        }
+    }
+
+    protected AlertDialog showTactileDialog(AlertDialog.Builder builder) {
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        TactileMotion.styleDialog(dialog);
+        return dialog;
     }
 
     @Override

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json board="practice" (360x792 dp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/board_practice_bg">
+    <TextView android:id="@+id/practice_prac_title" android:layout_width="180dp" android:layout_height="24dp" android:layout_marginStart="64dp" android:layout_marginTop="46dp" android:gravity="start|top" android:text="基础加减 (25以内)" android:textSize="@dimen/practice_prac_title_text_sp" android:textColor="@color/practice_prac_title_text_color" android:textStyle="bold" />
+    <View android:id="@+id/practice_hud_card" android:layout_width="328dp" android:layout_height="84dp" android:layout_marginStart="16dp" android:layout_marginTop="92dp" android:background="@drawable/bg_practice_hud_card" />
+    <View android:id="@+id/practice_stage_card" android:layout_width="328dp" android:layout_height="220dp" android:layout_marginStart="16dp" android:layout_marginTop="192dp" android:background="@drawable/bg_practice_stage_card" />
+    <TextView android:id="@+id/practice_prob_text" android:layout_width="304dp" android:layout_height="56dp" android:layout_marginStart="28dp" android:layout_marginTop="274dp" android:gravity="center_horizontal|top" android:text="18 + 7 = ?" android:textSize="@dimen/practice_prob_text_text_sp" android:textColor="@color/practice_prob_text_text_color" android:textStyle="bold" />
+    <View android:id="@+id/practice_choice_1" android:layout_width="158dp" android:layout_height="96dp" android:layout_marginStart="16dp" android:layout_marginTop="436dp" android:background="@drawable/bg_practice_choice_1" />
+    <View android:id="@+id/practice_choice_2" android:layout_width="158dp" android:layout_height="96dp" android:layout_marginStart="186dp" android:layout_marginTop="436dp" android:background="@drawable/bg_practice_choice_2" />
+    <View android:id="@+id/practice_choice_3" android:layout_width="158dp" android:layout_height="96dp" android:layout_marginStart="16dp" android:layout_marginTop="546dp" android:background="@drawable/bg_practice_choice_3" />
+    <View android:id="@+id/practice_choice_4" android:layout_width="158dp" android:layout_height="96dp" android:layout_marginStart="186dp" android:layout_marginTop="546dp" android:background="@drawable/bg_practice_choice_4" />
+</FrameLayout>

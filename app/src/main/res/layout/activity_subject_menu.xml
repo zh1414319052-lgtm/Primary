@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/subject_menu_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_page"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/bg_page"
-        android:minHeight="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_back"
-        app:titleTextColor="@color/text_primary" />
+    <include layout="@layout/view_tactile_topbar" />
 
     <ScrollView
         android:id="@+id/subject_menu_layout"
@@ -28,24 +20,27 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="8dp"
+            android:paddingTop="6dp"
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
-            <!-- Progress Overview Card -->
+            <!-- Style B 3D Progress Overview Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="18dp">
 
                 <TextView
                     android:id="@+id/subject_menu_desc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="13.5sp" />
 
                 <TextView
                     android:id="@+id/score_overview"
@@ -53,16 +48,16 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textColor="@color/text_primary"
-                    android:textSize="14sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
                     android:id="@+id/subject_progress_bar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="8dp"
+                    android:layout_height="12dp"
                     android:layout_marginTop="10dp"
-                    android:progressTint="@color/colorAccent" />
+                    android:progressDrawable="@drawable/bg_progress_green" />
 
                 <LinearLayout
                     android:id="@+id/gip_layout"
@@ -71,22 +66,24 @@
                     android:layout_marginTop="14dp"
                     android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/resume_button"
                         style="@style/PrimaryButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="50dp"
                         android:layout_marginEnd="8dp"
-                        android:layout_weight="1.3"
-                        android:text="@string/resume_game" />
+                        android:layout_weight="1.35"
+                        android:text="@string/resume_game"
+                        android:textSize="15sp" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/clear_button"
                         style="@style/SecondaryButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="50dp"
                         android:layout_weight="1"
-                        android:text="@string/clear_progress" />
+                        android:text="@string/clear_progress"
+                        android:textSize="14sp" />
                 </LinearLayout>
             </LinearLayout>
 

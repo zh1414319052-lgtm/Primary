@@ -10,8 +10,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.component.WorksheetPdfGenerator;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.math.MathProblemGenerator;
@@ -42,11 +42,11 @@ public class WorksheetExportActivity extends CommonBaseActivity {
             mUsername = AppData.getAppData(this).getLastSelectedUser(AppData.DEFAULT_USER_KEY);
         }
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(AppData.getDisplayName(this, mUsername));
-        setupToolbarAndInsets(findViewById(R.id.pdf_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.pdf_root), getString(R.string.pdf_title), true);
 
-        findViewById(R.id.btn_pdf_generate).setOnClickListener(v -> startPdfGeneration());
+        android.view.View genBtn = findViewById(R.id.btn_pdf_generate);
+        TactileMotion.attachPressFeedback(genBtn);
+        genBtn.setOnClickListener(v -> startPdfGeneration());
     }
 
     private void startPdfGeneration() {

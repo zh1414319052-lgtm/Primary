@@ -51,8 +51,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.quaap.primary.MainActivity;
 import com.quaap.primary.Primary;
 import com.quaap.primary.R;
@@ -60,6 +58,7 @@ import com.quaap.primary.base.component.ActivityWriter;
 import com.quaap.primary.base.component.Keyboard;
 import com.quaap.primary.base.component.ScratchpadHelper;
 import com.quaap.primary.base.component.SoundEffects;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.MistakeBook;
@@ -223,12 +222,12 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         setContentView(layoutId);
         mScratchpadHelper = new ScratchpadHelper(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        if (toolbar != null) {
-            toolbar.setTitle(mSubject.getName(this));
-            toolbar.setSubtitle(AppData.getDisplayName(this, username));
-        }
-        setupToolbarAndInsets(findViewById(R.id.std_game), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.std_game), mSubject.getName(this), true);
+        bindTopBarScratchpad(() -> {
+            if (mScratchpadHelper != null) {
+                mScratchpadHelper.toggle();
+            }
+        });
 
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
     }
@@ -591,28 +590,30 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         }
 
         int margin = dpToPx(6);
-        int minHeight = dpToPx(58);
+        int minHeight = dpToPx(74);
         int padH = dpToPx(12);
-        int padV = dpToPx(10);
+        int padTop = dpToPx(10);
+        int padBottom = dpToPx(15);
 
         final List<Button> buttons = new ArrayList<>();
         for (T choice : choices) {
-            Button ansbutt = new Button(this);
+            final Button ansbutt = new Button(this);
             buttons.add(ansbutt);
             ansbutt.setEnabled(false);
-            ansbutt.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            ansbutt.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
             ansbutt.setBackgroundResource(R.drawable.bg_choice_button);
             ansbutt.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
             ansbutt.setMinHeight(minHeight);
             ansbutt.setMinimumHeight(minHeight);
-            ansbutt.setPadding(padH, padV, padH, padV);
+            ansbutt.setPadding(padH, padTop, padH, padBottom);
             ansbutt.setStateListAnimator(null);
+            TactileMotion.attachPressFeedback(ansbutt);
 
             if (fontsize > 0) {
                 float clampedPx = Math.min(fontsize, dpToPx(28));
-                ansbutt.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(clampedPx, dpToPx(18)));
+                ansbutt.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(clampedPx, dpToPx(20)));
             } else {
-                ansbutt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+                ansbutt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
             }
 
             ansbutt.setAllCaps(false);
@@ -626,9 +627,18 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
                 @SuppressWarnings("unchecked")
                 T tagVal = (T) view.getTag();
                 boolean isright = listener.onAnswerGiven(tagVal);
-                if (!isright) {
+                if (isright) {
+                    ansbutt.setBackgroundResource(R.drawable.bg_choice_correct);
+                    ansbutt.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                    TactileMotion.popSuccess(ansbutt);
+                } else {
+                    ansbutt.setBackgroundResource(R.drawable.bg_choice_wrong);
+                    ansbutt.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                    TactileMotion.shakeWrong(ansbutt);
                     handler.postDelayed(() -> {
                         if (!isActivityActive()) return;
+                        ansbutt.setBackgroundResource(R.drawable.bg_choice_button);
+                        ansbutt.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
                         for (Button ab : buttons) {
                             ab.setEnabled(true);
                         }
@@ -876,16 +886,16 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         }
 
         View noMoreLevelsTxt = dialogView.findViewById(R.id.no_more_levels_txt);
-        MaterialButton nextLevelButton = dialogView.findViewById(R.id.nextlevel_button);
-        MaterialButton repeatLevelButton = dialogView.findViewById(R.id.repeatlevel_button);
+        Button nextLevelButton = dialogView.findViewById(R.id.nextlevel_button);
+        Button repeatLevelButton = dialogView.findViewById(R.id.repeatlevel_button);
+        TactileMotion.attachPressFeedback(nextLevelButton);
+        TactileMotion.attachPressFeedback(repeatLevelButton);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
+        TactileMotion.styleCustomViewDialog(dialog);
         levelCompleteDialog = dialog;
 
         repeatLevelButton.setOnClickListener(view -> {
@@ -1004,7 +1014,7 @@ public abstract class SubjectBaseActivity extends CommonBaseActivity {
         ProgressBar pb = findViewById(R.id.level_progress_bar);
         if (pb != null) {
             pb.setMax(Math.max(1, current.getRounds()));
-            pb.setProgress(Math.min(correct, current.getRounds()));
+            TactileMotion.animateProgress(pb, Math.min(correct, current.getRounds()));
         }
 
         TextView scoretxt = findViewById(R.id.score);

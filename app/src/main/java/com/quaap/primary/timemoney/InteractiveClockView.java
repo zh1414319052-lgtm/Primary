@@ -26,13 +26,16 @@ public class InteractiveClockView extends View {
 
     private final Paint mFacePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mRimInnerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mHourHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mMinuteHandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mMajorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mMinorTickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mNumberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mHubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mHubRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mKnobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mKnobRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public InteractiveClockView(Context context) {
         super(context);
@@ -56,6 +59,9 @@ public class InteractiveClockView extends View {
         mRimPaint.setColor(ContextCompat.getColor(context, R.color.clock_rim));
         mRimPaint.setStyle(Paint.Style.STROKE);
 
+        mRimInnerPaint.setColor(ContextCompat.getColor(context, R.color.clock_rim_inner));
+        mRimInnerPaint.setStyle(Paint.Style.STROKE);
+
         mHourHandPaint.setColor(ContextCompat.getColor(context, R.color.clock_hour_hand));
         mHourHandPaint.setStyle(Paint.Style.STROKE);
         mHourHandPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -64,7 +70,7 @@ public class InteractiveClockView extends View {
         mMinuteHandPaint.setStyle(Paint.Style.STROKE);
         mMinuteHandPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        mMajorTickPaint.setColor(ContextCompat.getColor(context, R.color.clock_rim));
+        mMajorTickPaint.setColor(ContextCompat.getColor(context, R.color.text_secondary));
         mMajorTickPaint.setStrokeCap(Paint.Cap.ROUND);
 
         mMinorTickPaint.setColor(ContextCompat.getColor(context, R.color.clock_tick_minor));
@@ -74,11 +80,15 @@ public class InteractiveClockView extends View {
         mNumberPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         mNumberPaint.setTextAlign(Paint.Align.CENTER);
 
-        mHubPaint.setColor(ContextCompat.getColor(context, R.color.colorPrimary));
+        mHubPaint.setColor(ContextCompat.getColor(context, R.color.clock_face));
         mHubPaint.setStyle(Paint.Style.FILL);
+        mHubRingPaint.setColor(ContextCompat.getColor(context, R.color.card_lip));
+        mHubRingPaint.setStyle(Paint.Style.STROKE);
 
         mKnobPaint.setColor(ContextCompat.getColor(context, R.color.clock_minute_hand));
         mKnobPaint.setStyle(Paint.Style.FILL);
+        mKnobRingPaint.setColor(ContextCompat.getColor(context, R.color.clock_face));
+        mKnobRingPaint.setStyle(Paint.Style.STROKE);
     }
 
     public void setTime(int hour, int minute) {
@@ -123,58 +133,64 @@ public class InteractiveClockView extends View {
 
         float cx = getWidth() / 2f;
         float cy = getHeight() / 2f;
-        float radius = size / 2f - size * 0.045f;
+        float bezelW = Math.max(10f, size / 22f);
+        float radius = size / 2f - bezelW * 0.9f;
 
-        mRimPaint.setStrokeWidth(Math.max(4f, size / 65f));
-        mHourHandPaint.setStrokeWidth(Math.max(7f, size / 32f));
-        mMinuteHandPaint.setStrokeWidth(Math.max(5f, size / 44f));
-        mMajorTickPaint.setStrokeWidth(Math.max(3f, size / 110f));
-        mMinorTickPaint.setStrokeWidth(Math.max(1.5f, size / 200f));
-        mNumberPaint.setTextSize(size * 0.105f);
+        mRimPaint.setStrokeWidth(bezelW);
+        mRimInnerPaint.setStrokeWidth(bezelW * 0.45f);
+        mHourHandPaint.setStrokeWidth(Math.max(10f, size / 24f));
+        mMinuteHandPaint.setStrokeWidth(Math.max(8f, size / 30f));
+        mMajorTickPaint.setStrokeWidth(Math.max(3.5f, size / 95f));
+        mMinorTickPaint.setStrokeWidth(Math.max(1.8f, size / 180f));
+        mNumberPaint.setTextSize(size * 0.10f);
+        mHubRingPaint.setStrokeWidth(Math.max(3f, size / 85f));
+        mKnobRingPaint.setStrokeWidth(Math.max(4f, size / 60f));
 
         Paint.FontMetrics fm = mNumberPaint.getFontMetrics();
         float textCenterOffset = -(fm.ascent + fm.descent) / 2f;
 
         canvas.drawCircle(cx, cy, radius, mFacePaint);
         canvas.drawCircle(cx, cy, radius, mRimPaint);
+        canvas.drawCircle(cx, cy, radius - bezelW * 0.35f, mRimInnerPaint);
 
         double hourRad = 2 * Math.PI / 12.0;
         double minRad = 2 * Math.PI / 60.0;
-        float minorLen = radius * 0.06f;
-        float majorLen = radius * 0.11f;
-        float numRadius = radius * 0.77f;
+        float tickStart = radius - bezelW * 0.72f;
+        float minorLen = radius * 0.065f;
+        float majorLen = radius * 0.12f;
+        float numRadius = radius * 0.71f;
 
         for (int t = 1; t <= 60; t++) {
             float dx = (float) Math.cos(minRad * t - Math.PI / 2.0);
             float dy = (float) Math.sin(minRad * t - Math.PI / 2.0);
             if (t % 5 == 0) {
-                canvas.drawLine(cx + dx * (radius - mRimPaint.getStrokeWidth()),
-                        cy + dy * (radius - mRimPaint.getStrokeWidth()),
-                        cx + dx * (radius - majorLen),
-                        cy + dy * (radius - majorLen), mMajorTickPaint);
+                canvas.drawLine(cx + dx * tickStart, cy + dy * tickStart,
+                        cx + dx * (tickStart - majorLen), cy + dy * (tickStart - majorLen), mMajorTickPaint);
                 canvas.drawText(String.valueOf(t / 5), cx + dx * numRadius, cy + dy * numRadius + textCenterOffset, mNumberPaint);
             } else {
-                canvas.drawLine(cx + dx * (radius - mRimPaint.getStrokeWidth()),
-                        cy + dy * (radius - mRimPaint.getStrokeWidth()),
-                        cx + dx * (radius - minorLen),
-                        cy + dy * (radius - minorLen), mMinorTickPaint);
+                canvas.drawLine(cx + dx * tickStart, cy + dy * tickStart,
+                        cx + dx * (tickStart - minorLen), cy + dy * (tickStart - minorLen), mMinorTickPaint);
             }
         }
 
         // Hour hand (coupled continuously with minutes)
         double hAngle = hourRad * (mHour + mMinute / 60.0) - Math.PI / 2.0;
-        float hx = (float) (Math.cos(hAngle) * radius * 0.48f);
-        float hy = (float) (Math.sin(hAngle) * radius * 0.48f);
+        float hx = (float) (Math.cos(hAngle) * radius * 0.44f);
+        float hy = (float) (Math.sin(hAngle) * radius * 0.44f);
         canvas.drawLine(cx, cy, cx + hx, cy + hy, mHourHandPaint);
 
-        // Minute hand + draggable tip knob
+        // Minute hand + chunky white-ringed draggable emerald knob
         double mAngle = minRad * mMinute - Math.PI / 2.0;
-        float mx = (float) (Math.cos(mAngle) * radius * 0.72f);
-        float my = (float) (Math.sin(mAngle) * radius * 0.72f);
+        float mx = (float) (Math.cos(mAngle) * radius * 0.68f);
+        float my = (float) (Math.sin(mAngle) * radius * 0.68f);
         canvas.drawLine(cx, cy, cx + mx, cy + my, mMinuteHandPaint);
-        canvas.drawCircle(cx + mx, cy + my, Math.max(8f, size / 30f), mKnobPaint);
+        float knobR = Math.max(12f, size / 20f);
+        canvas.drawCircle(cx + mx, cy + my, knobR, mKnobPaint);
+        canvas.drawCircle(cx + mx, cy + my, knobR, mKnobRingPaint);
 
-        canvas.drawCircle(cx, cy, Math.max(7f, size / 40f), mHubPaint);
+        float hubR = Math.max(9f, size / 26f);
+        canvas.drawCircle(cx, cy, hubR, mHubPaint);
+        canvas.drawCircle(cx, cy, hubR, mHubRingPaint);
     }
 
     @SuppressLint("ClickableViewAccessibility")

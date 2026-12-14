@@ -27,8 +27,8 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
+import com.quaap.primary.base.component.TactileMotion;
 
 public class AboutActivity extends CommonBaseActivity {
 
@@ -42,8 +42,7 @@ public class AboutActivity extends CommonBaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        setupToolbarAndInsets(findViewById(R.id.activity_about), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.activity_about), getString(R.string.about), false);
 
         TextView txtAppName = findViewById(R.id.txtappname);
         TextView txtVersionBadge = findViewById(R.id.txt_version_badge);
@@ -69,6 +68,7 @@ public class AboutActivity extends CommonBaseActivity {
     private void bindExternalLink(int viewId, final String url) {
         View row = findViewById(viewId);
         if (row != null) {
+            TactileMotion.attachPressFeedback(row);
             row.setOnClickListener(v -> openExternalBrowser(url));
         }
     }

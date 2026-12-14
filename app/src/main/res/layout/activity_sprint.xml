@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sprint_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,45 +10,47 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/bg_page"
-            android:minHeight="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back"
-            app:title="@string/sprint_title"
-            app:titleTextColor="@color/text_primary" />
+        <include layout="@layout/view_tactile_topbar" />
 
         <!-- Config Panel -->
         <ScrollView
             android:id="@+id/sprint_config_panel"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:clipToPadding="false">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="20dp">
 
                     <TextView
                         android:id="@+id/sprint_best_txt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_pill_bonus"
+                        android:background="@drawable/bg_tile_amber"
                         android:gravity="center"
-                        android:padding="10dp"
-                        android:textColor="@color/status_bonus"
-                        android:textSize="13sp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -63,109 +64,164 @@
                         android:id="@+id/rg_sprint_duration"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <RadioButton
                             android:id="@+id/rb_sprint_60"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_60s"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_sprint_120"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_120s"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
                     <TextView
                         style="@style/SectionTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:text="@string/sprint_preset_label" />
 
                     <RadioGroup
                         android:id="@+id/rg_sprint_preset"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="vertical">
 
                         <RadioButton
                             android:id="@+id/rb_preset_add20"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_preset_add20"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_preset_add100"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_preset_add100"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_preset_mul12"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_preset_mul12"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_preset_mixed"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/sprint_preset_mixed"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
                     <TextView
                         style="@style/SectionTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:text="@string/custom_mode_label" />
 
                     <RadioGroup
                         android:id="@+id/rg_sprint_mode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <RadioButton
                             android:id="@+id/rb_sprint_buttons"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/disp_buttons"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_sprint_keyboard"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/disp_input"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
-                    <com.google.android.material.button.MaterialButton
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btn_sprint_start"
                         style="@style/PrimaryButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="18dp"
                         android:text="@string/sprint_start_btn" />
                 </LinearLayout>
             </LinearLayout>
@@ -187,7 +243,10 @@
                 android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -201,15 +260,20 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:textColor="@color/colorPrimary"
-                        android:textSize="20sp"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/sprint_score_txt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:background="@drawable/bg_status_pill_blue"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:textColor="@color/colorPrimary"
+                        android:textSize="13.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -217,9 +281,9 @@
                     android:id="@+id/sprint_time_bar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginTop="8dp"
-                    android:progressTint="@color/colorPrimary" />
+                    android:layout_height="12dp"
+                    android:layout_marginTop="10dp"
+                    android:progressDrawable="@drawable/bg_progress_green" />
             </LinearLayout>
 
             <ScrollView
@@ -231,38 +295,33 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
                     android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/sprint_feedback_txt"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="28dp"
-                        android:paddingStart="14dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="14dp"
-                        android:paddingBottom="3dp"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_stage"
                         android:gravity="center"
-                        android:padding="26dp">
+                        android:minHeight="156dp"
+                        android:orientation="vertical"
+                        android:padding="24dp">
+
+                        <View
+                            android:layout_width="56dp"
+                            android:layout_height="5dp"
+                            android:layout_marginBottom="14dp"
+                            android:background="@drawable/bg_pill_orange_3d" />
 
                         <TextView
                             android:id="@+id/sprint_question_txt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
+                            android:fontFamily="sans-serif"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
-                            android:textSize="36sp"
+                            android:textSize="40sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -283,13 +342,27 @@
                         android:gravity="center"
                         android:imeOptions="actionDone"
                         android:inputType="numberSigned"
-                        android:minHeight="56dp"
+                        android:minHeight="58dp"
                         android:padding="12dp"
                         android:singleLine="true"
                         android:textColor="@color/text_primary"
                         android:textSize="28sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/sprint_feedback_txt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:minHeight="36dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="6dp"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </ScrollView>
 

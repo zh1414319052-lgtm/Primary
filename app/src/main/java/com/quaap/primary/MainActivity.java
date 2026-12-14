@@ -35,10 +35,10 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.SubjectMenuActivity;
 import com.quaap.primary.base.component.HorzItemList;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.MistakeBook;
@@ -70,8 +70,8 @@ public class MainActivity extends CommonBaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        setupToolbarAndInsets(findViewById(R.id.login_root), toolbar, false);
+        setupEdgeInsets(findViewById(R.id.login_root));
+        setupHomeTopBar();
 
         appdata = AppData.getAppData(this);
         appdata.ensureDefaultUser();
@@ -86,12 +86,11 @@ public class MainActivity extends CommonBaseActivity {
             if (selected == null || AppData.DEFAULT_USER_KEY.equals(selected)) {
                 return;
             }
-            new AlertDialog.Builder(MainActivity.this)
+            showTactileDialog(new AlertDialog.Builder(MainActivity.this)
                     .setTitle(R.string.delete_user)
                     .setMessage(getString(R.string.sure_delete_user, AppData.getDisplayName(this, selected)))
                     .setPositiveButton(R.string.delete, (dialog, which) -> deleteUser(selected))
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+                    .setNegativeButton(R.string.cancel, null));
         });
 
         View editUserLink = findViewById(R.id.edit_user_link);
@@ -102,16 +101,43 @@ public class MainActivity extends CommonBaseActivity {
         });
 
         Button goButton = findViewById(R.id.login_button);
+        TactileMotion.attachPressFeedback(goButton);
         goButton.setOnClickListener(view -> startSelectedSubject());
 
         setupQuickTools();
     }
 
+    private void setupHomeTopBar() {
+        View scoresBtn = findViewById(R.id.home_btn_scores);
+        View settingsBtn = findViewById(R.id.home_btn_settings);
+        View moreBtn = findViewById(R.id.home_btn_more);
+        if (scoresBtn != null) {
+            TactileMotion.attachPressFeedback(scoresBtn);
+            scoresBtn.setOnClickListener(v -> navigateSingleTop(ScoresActivity.class));
+        }
+        if (settingsBtn != null) {
+            TactileMotion.attachPressFeedback(settingsBtn);
+            settingsBtn.setOnClickListener(v -> navigateSingleTop(SettingsActivity.class));
+        }
+        if (moreBtn != null) {
+            TactileMotion.attachPressFeedback(moreBtn);
+            moreBtn.setOnClickListener(this::showTactileOverflowMenu);
+        }
+    }
+
     private void setupQuickTools() {
-        findViewById(R.id.tool_btn_mistakes).setOnClickListener(v -> launchToolActivity(MistakeNotebookActivity.class));
-        findViewById(R.id.tool_btn_custom).setOnClickListener(v -> launchToolActivity(CustomPracticeActivity.class));
-        findViewById(R.id.tool_btn_sprint).setOnClickListener(v -> launchToolActivity(SprintActivity.class));
-        findViewById(R.id.tool_btn_pdf).setOnClickListener(v -> launchToolActivity(WorksheetExportActivity.class));
+        View m = findViewById(R.id.tool_btn_mistakes);
+        View c = findViewById(R.id.tool_btn_custom);
+        View s = findViewById(R.id.tool_btn_sprint);
+        View p = findViewById(R.id.tool_btn_pdf);
+        TactileMotion.attachPressFeedback(m);
+        TactileMotion.attachPressFeedback(c);
+        TactileMotion.attachPressFeedback(s);
+        TactileMotion.attachPressFeedback(p);
+        m.setOnClickListener(v -> launchToolActivity(MistakeNotebookActivity.class));
+        c.setOnClickListener(v -> launchToolActivity(CustomPracticeActivity.class));
+        s.setOnClickListener(v -> launchToolActivity(SprintActivity.class));
+        p.setOnClickListener(v -> launchToolActivity(WorksheetExportActivity.class));
     }
 
     private void launchToolActivity(Class<?> cls) {
@@ -136,7 +162,7 @@ public class MainActivity extends CommonBaseActivity {
 
         if (bar != null) {
             bar.setMax(target);
-            bar.setProgress(Math.min(solved, target));
+            TactileMotion.animateProgress(bar, Math.min(solved, target));
         }
         if (txt != null) {
             String progress = getString(R.string.daily_goal_progress, solved, target);
@@ -145,7 +171,7 @@ public class MainActivity extends CommonBaseActivity {
                 txt.setTextColor(ContextCompat.getColor(this, R.color.status_correct));
             } else {
                 txt.setText(progress);
-                txt.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+                txt.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
             }
         }
         if (streakBadge != null) {
@@ -159,10 +185,17 @@ public class MainActivity extends CommonBaseActivity {
 
         int mistakes = new MistakeBook(this, username).getCount();
         TextView mistakeTxt = findViewById(R.id.tool_txt_mistakes);
+        TextView mistakeBadge = findViewById(R.id.tool_badge_mistakes);
         if (mistakeTxt != null) {
-            mistakeTxt.setText(mistakes > 0
-                    ? getString(R.string.tool_mistakes_count, mistakes)
-                    : getString(R.string.tool_mistakes));
+            mistakeTxt.setText(R.string.tool_mistakes);
+        }
+        if (mistakeBadge != null) {
+            if (mistakes > 0) {
+                mistakeBadge.setVisibility(View.VISIBLE);
+                mistakeBadge.setText(String.valueOf(mistakes));
+            } else {
+                mistakeBadge.setVisibility(View.GONE);
+            }
         }
     }
 
@@ -201,6 +234,10 @@ public class MainActivity extends CommonBaseActivity {
         chipMath.setOnClickListener(listener);
         chipTime.setOnClickListener(listener);
         chipLang.setOnClickListener(listener);
+        TactileMotion.attachPressFeedback(chipAll);
+        TactileMotion.attachPressFeedback(chipMath);
+        TactileMotion.attachPressFeedback(chipTime);
+        TactileMotion.attachPressFeedback(chipLang);
         updateFilterChipStyles();
     }
 
@@ -245,14 +282,20 @@ public class MainActivity extends CommonBaseActivity {
                     TextView statusView = item.findViewById(R.id.subjectview_status);
                     if (username != null) {
                         UserData.Subject subject = AppData.getSubjectForUser(MainActivity.this, username, key);
+                        int totalLevels = desc.getLevels().length;
                         if (subject != null && subject.getSubjectCompleted()) {
                             statusView.setText(R.string.setcompleted);
-                            statusView.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.status_correct));
+                            statusView.setBackgroundResource(R.drawable.bg_pill_solid_green);
+                            statusView.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_on_primary));
                         } else if (subject != null && (subject.getTotalPoints() != 0 || subject.getLevelNum() >= 0)) {
-                            statusView.setText(getString(R.string.level, subject.getHighestLevelNum() + 1));
-                            statusView.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.colorPrimary));
+                            int cur = Math.min(totalLevels, subject.getHighestLevelNum() + 1);
+                            statusView.setText(getString(R.string.level_progress_short, cur, totalLevels));
+                            statusView.setBackgroundResource(R.drawable.bg_pill_solid_green);
+                            statusView.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_on_primary));
                         } else {
                             statusView.setText(R.string.not_started);
+                            statusView.setBackground(null);
+                            statusView.setPadding(0, statusView.getPaddingTop(), 0, statusView.getPaddingBottom());
                             statusView.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.text_muted));
                         }
                     }
@@ -442,6 +485,26 @@ public class MainActivity extends CommonBaseActivity {
         } else {
             userlist = new HorzItemList(this, R.id.user_horz_list, R.layout.user_avatar, usernames.toArray(new String[0])) {
                 @Override
+                protected void onStyleItem(ViewGroup item, boolean isSelected) {
+                    item.setBackground(null);
+                    View ring = item.findViewById(R.id.user_avatar_ring);
+                    View badge = item.findViewById(R.id.user_selected_badge);
+                    TextView nameTv = item.findViewById(R.id.username_avatar);
+                    if (ring != null) {
+                        ring.setBackgroundResource(isSelected
+                                ? R.drawable.bg_avatar_ring_selected
+                                : R.drawable.bg_avatar_ring_normal);
+                    }
+                    if (badge != null) {
+                        badge.setVisibility(isSelected ? View.VISIBLE : View.GONE);
+                    }
+                    if (nameTv != null) {
+                        nameTv.setTextColor(ContextCompat.getColor(MainActivity.this,
+                                isSelected ? R.color.colorPrimary : R.color.text_secondary));
+                    }
+                }
+
+                @Override
                 protected void onNewItemClicked() {
                     showNewUserArea(true, false);
                 }
@@ -471,10 +534,7 @@ public class MainActivity extends CommonBaseActivity {
                         uscore.append(getString(R.string.total_score, utot));
                     }
                     TextView scoreView = item.findViewById(R.id.userscore_avatar);
-                    if (uscore.length() > 0) {
-                        scoreView.setVisibility(View.VISIBLE);
-                        scoreView.setText(uscore.toString());
-                    } else {
+                    if (scoreView != null) {
                         scoreView.setVisibility(View.GONE);
                     }
                 }
@@ -510,7 +570,11 @@ public class MainActivity extends CommonBaseActivity {
 
     private void showSteps2and3(boolean show) {
         LinearLayout steps2and3 = findViewById(R.id.steps2and3);
+        View dock = findViewById(R.id.home_bottom_dock);
         steps2and3.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (dock != null) {
+            dock.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void showNewUserArea(boolean show) {

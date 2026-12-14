@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json board="scores" (360x792 dp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/board_scores_bg">
+    <TextView android:id="@+id/scores_scores_title" android:layout_width="140dp" android:layout_height="24dp" android:layout_marginStart="64dp" android:layout_marginTop="46dp" android:gravity="start|top" android:text="成绩总览" android:textSize="@dimen/scores_scores_title_text_sp" android:textColor="@color/scores_scores_title_text_color" android:textStyle="bold" />
+    <View android:id="@+id/scores_trend_card" android:layout_width="328dp" android:layout_height="220dp" android:layout_marginStart="16dp" android:layout_marginTop="92dp" android:background="@drawable/bg_scores_trend_card" />
+    <View android:id="@+id/scores_insights_card" android:layout_width="328dp" android:layout_height="220dp" android:layout_marginStart="16dp" android:layout_marginTop="328dp" android:background="@drawable/bg_scores_insights_card" />
+    <View android:id="@+id/scores_mistake_cta" android:layout_width="296dp" android:layout_height="48dp" android:layout_marginStart="32dp" android:layout_marginTop="484dp" android:background="@drawable/bg_scores_mistake_cta" />
+    <TextView android:id="@+id/scores_mistake_cta_txt" android:layout_width="296dp" android:layout_height="24dp" android:layout_marginStart="32dp" android:layout_marginTop="496dp" android:gravity="center_horizontal|top" android:text="一键专攻 6 道错题" android:textSize="@dimen/scores_mistake_cta_txt_text_sp" android:textColor="@color/scores_mistake_cta_txt_text_color" android:textStyle="bold" />
+</FrameLayout>

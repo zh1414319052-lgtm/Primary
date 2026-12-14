@@ -28,11 +28,11 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.component.Keyboard;
 import com.quaap.primary.base.component.ScratchpadHelper;
 import com.quaap.primary.base.component.SoundEffects;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.component.WorksheetPdfGenerator;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
@@ -81,12 +81,14 @@ public class CustomPracticeActivity extends CommonBaseActivity {
         mSound = ((Primary) getApplicationContext()).getSoundEffects();
         mScratchpad = new ScratchpadHelper(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(AppData.getDisplayName(this, mUsername));
-        setupToolbarAndInsets(findViewById(R.id.custom_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.custom_root), getString(R.string.custom_title), true);
 
-        findViewById(R.id.btn_custom_start).setOnClickListener(v -> startCustomDrill());
-        findViewById(R.id.btn_custom_export_pdf).setOnClickListener(v -> triggerPdfExportFromConfig());
+        View startBtn = findViewById(R.id.btn_custom_start);
+        View pdfBtn = findViewById(R.id.btn_custom_export_pdf);
+        TactileMotion.attachPressFeedback(startBtn);
+        TactileMotion.attachPressFeedback(pdfBtn);
+        startBtn.setOnClickListener(v -> startCustomDrill());
+        pdfBtn.setOnClickListener(v -> triggerPdfExportFromConfig());
 
         EditText edit = findViewById(R.id.custom_edit_answer);
         edit.setOnEditorActionListener((v, actionId, event) -> {
@@ -166,7 +168,9 @@ public class CustomPracticeActivity extends CommonBaseActivity {
         mAttempts = 0;
         mDrillStartMs = System.currentTimeMillis();
         mInDrill = true;
-        invalidateOptionsMenu();
+        bindTopBarScratchpad(() -> {
+            if (mScratchpad != null) mScratchpad.toggle();
+        });
 
         findViewById(R.id.custom_config_panel).setVisibility(View.GONE);
         findViewById(R.id.custom_drill_panel).setVisibility(View.VISIBLE);
@@ -220,18 +224,20 @@ public class CustomPracticeActivity extends CommonBaseActivity {
         grid.removeAllViews();
         grid.setColumnCount(cols);
         int margin = dp(6);
-        int minH = dp(58);
+        int minH = dp(72);
         for (String c : choices) {
-            Button btn = new Button(this);
+            final Button btn = new Button(this);
             btn.setText(c);
             btn.setAllCaps(false);
-            btn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+            btn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23);
             btn.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
             btn.setBackgroundResource(R.drawable.bg_choice_button);
             btn.setStateListAnimator(null);
             btn.setMinHeight(minH);
+            btn.setPadding(dp(10), dp(10), dp(10), dp(15));
             btn.setGravity(Gravity.CENTER);
+            TactileMotion.attachPressFeedback(btn);
 
             GridLayout.LayoutParams glp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED),
@@ -240,7 +246,25 @@ public class CustomPracticeActivity extends CommonBaseActivity {
             glp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             glp.setMargins(margin, margin, margin, margin);
             btn.setLayoutParams(glp);
-            btn.setOnClickListener(v -> submitAnswer(c));
+            btn.setOnClickListener(v -> {
+                boolean right = mIndex < mQuestions.size() && mQuestions.get(mIndex).answer.equals(c.trim());
+                if (right) {
+                    btn.setBackgroundResource(R.drawable.bg_choice_correct);
+                    btn.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                    TactileMotion.popSuccess(btn);
+                } else {
+                    btn.setBackgroundResource(R.drawable.bg_choice_wrong);
+                    btn.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                    TactileMotion.shakeWrong(btn);
+                    mHandler.postDelayed(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            btn.setBackgroundResource(R.drawable.bg_choice_button);
+                            btn.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+                        }
+                    }, 450);
+                }
+                submitAnswer(c);
+            });
             grid.addView(btn);
         }
     }
@@ -286,19 +310,18 @@ public class CustomPracticeActivity extends CommonBaseActivity {
         int pct = mAttempts > 0 ? Math.round(100f * mCorrect / mAttempts) : 100;
         String msg = getString(R.string.custom_done_msg, mCorrect, mQuestions.size(), pct + "%", secs);
 
-        new AlertDialog.Builder(this)
+        showTactileDialog(new AlertDialog.Builder(this)
                 .setTitle(R.string.custom_done_title)
                 .setMessage(msg)
                 .setCancelable(false)
                 .setPositiveButton(R.string.custom_again, (d, w) -> {
                     mInDrill = false;
-                    invalidateOptionsMenu();
+                    bindTopBarScratchpad(null);
                     findViewById(R.id.custom_drill_panel).setVisibility(View.GONE);
                     findViewById(R.id.custom_config_panel).setVisibility(View.VISIBLE);
                 })
                 .setNeutralButton(R.string.custom_export_pdf, (d, w) -> launchPdfSave())
-                .setNegativeButton(R.string.back_to_home, (d, w) -> finish())
-                .show();
+                .setNegativeButton(R.string.back_to_home, (d, w) -> finish()));
     }
 
     private void triggerPdfExportFromConfig() {

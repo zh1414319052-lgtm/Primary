@@ -14,9 +14,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
-import com.google.android.material.appbar.MaterialToolbar;
+import androidx.core.content.ContextCompat;
+
 import com.quaap.primary.MainActivity;
 import com.quaap.primary.R;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.Subjects;
@@ -81,25 +83,28 @@ public class SubjectMenuActivity extends CommonBaseActivity implements View.OnCl
 
         setContentView(R.layout.activity_subject_menu);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setTitle(mSubject.getName(this));
-        toolbar.setSubtitle(AppData.getDisplayName(this, username) + " · " + mSubject.getCode());
-        setupToolbarAndInsets(findViewById(R.id.subject_menu_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.subject_menu_root), mSubject.getName(this), true);
+        TextView rightPill = findViewById(R.id.topbar_right_pill);
+        if (rightPill != null) {
+            rightPill.setVisibility(View.VISIBLE);
+            rightPill.setText(mSubject.getCode());
+        }
 
         TextView descView = findViewById(R.id.subject_menu_desc);
         descView.setText(mSubject.getDesc(this));
 
         Button resumeButton = findViewById(R.id.resume_button);
         resumeButton.setTag(-1);
+        TactileMotion.attachPressFeedback(resumeButton);
         resumeButton.setOnClickListener(this);
 
         Button clearButton = findViewById(R.id.clear_button);
-        clearButton.setOnClickListener(view -> new AlertDialog.Builder(SubjectMenuActivity.this)
+        TactileMotion.attachPressFeedback(clearButton);
+        clearButton.setOnClickListener(view -> showTactileDialog(new AlertDialog.Builder(SubjectMenuActivity.this)
                 .setTitle(R.string.clear_progress)
                 .setMessage(R.string.sure_clear_progress)
                 .setPositiveButton(R.string.clear, (dialog, which) -> clearProgress())
-                .setNegativeButton(R.string.cancel, null)
-                .show());
+                .setNegativeButton(R.string.cancel, null)));
     }
 
     @Override
@@ -175,17 +180,24 @@ public class SubjectMenuActivity extends CommonBaseActivity implements View.OnCl
 
             if (cleared) {
                 icon.setImageResource(R.drawable.ic_check_circle);
-                row.setBackgroundResource(R.drawable.bg_card);
+                badge.setBackgroundResource(R.drawable.bg_pill_solid_green);
+                badge.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                row.setBackgroundResource(R.drawable.bg_card_done);
             } else if (unlocked) {
                 icon.setImageResource(R.drawable.ic_play);
+                badge.setBackgroundResource(R.drawable.bg_pill_solid_blue);
+                badge.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
                 row.setBackgroundResource(R.drawable.bg_card_selected);
             } else {
                 icon.setImageResource(R.drawable.ic_lock);
+                badge.setBackgroundResource(R.drawable.bg_card_alt);
+                badge.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
                 row.setBackgroundResource(R.drawable.bg_card);
             }
 
             row.setTag(zeroIdx);
             if (unlocked) {
+                TactileMotion.attachPressFeedback(row);
                 row.setOnClickListener(this);
             }
             buttonLayout.addView(row);
@@ -217,7 +229,7 @@ public class SubjectMenuActivity extends CommonBaseActivity implements View.OnCl
 
             int highest = Math.min(mSubjectData.getHighestLevelNum() + 1, totalLevels);
             int clearedCount = mSubjectData.getSubjectCompleted() ? totalLevels : mSubjectData.getHighestLevelNum();
-            progressBar.setProgress(Math.min(clearedCount, totalLevels));
+            TactileMotion.animateProgress(progressBar, Math.min(clearedCount, totalLevels));
 
             int tscore = mSubjectData.getTotalPoints();
             if (correct + incorrect > 0) {

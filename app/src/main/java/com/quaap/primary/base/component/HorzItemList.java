@@ -12,16 +12,16 @@ import android.widget.TextView;
 
 import com.quaap.primary.R;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Collection;
 
 /**
  * Created by tom on 12/20/16.
  * <p>
  * Copyright (C) 2016  tom
- * Modified 2026 for Haoke Community Edition (rounded theme-aware selection cards & accessible targets).
+ * Modified 2026 for Haoke Community Edition (Style B 3D tactile cards, custom selection hook, press feedback).
  * <p>
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -54,6 +54,7 @@ public abstract class HorzItemList {
         mItemsListView = mHorzList.findViewById(R.id.items_list_area);
         View newbutton = mHorzList.findViewById(R.id.add_list_item_button);
         if (newbutton != null) {
+            TactileMotion.attachPressFeedback(newbutton);
             newbutton.setOnClickListener(view -> onNewItemClicked());
         }
         populate(itemkeys);
@@ -78,19 +79,24 @@ public abstract class HorzItemList {
         return addItem(-1, key);
     }
 
+    protected void onStyleItem(ViewGroup item, boolean isSelected) {
+        item.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card);
+    }
+
     private ViewGroup addItem(int pos, String key) {
         if (mListItems.containsKey(key)) {
             return mListItems.get(key);
         }
         ViewGroup item = (ViewGroup) LayoutInflater.from(mParent).inflate(mItemLayoutId, mItemsListView, false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                item.getLayoutParams() != null ? item.getLayoutParams().width : ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         int marginH = dpToPx(5);
-        int marginV = dpToPx(4);
+        int marginV = dpToPx(3);
         lp.setMargins(marginH, marginV, marginH, marginV);
         item.setLayoutParams(lp);
-        item.setBackgroundResource(R.drawable.bg_card);
+        onStyleItem(item, false);
+        TactileMotion.attachPressFeedback(item);
 
         if (pos == -1) pos = mListItems.size();
         populateItem(key, item, pos);
@@ -147,7 +153,7 @@ public abstract class HorzItemList {
         if (itemfield != null) {
             GradientDrawable pill = new GradientDrawable();
             pill.setShape(GradientDrawable.RECTANGLE);
-            pill.setCornerRadius(dpToPx(8));
+            pill.setCornerRadius(dpToPx(999));
             pill.setColor(color);
             itemfield.setBackground(pill);
         }
@@ -180,18 +186,18 @@ public abstract class HorzItemList {
 
     public void setSelected(String key) {
         if (selected != null) {
-            View oldSelected = mListItems.get(selected);
+            ViewGroup oldSelected = mListItems.get(selected);
             if (oldSelected != null) {
-                oldSelected.setBackgroundResource(R.drawable.bg_card);
+                onStyleItem(oldSelected, false);
                 oldSelected.setSelected(false);
             }
         }
         selected = key;
         if (selected != null) {
             final HorizontalScrollView hsv = mHorzList.findViewById(R.id.horz_list_scroller);
-            final View newSelected = mListItems.get(selected);
+            final ViewGroup newSelected = mListItems.get(selected);
             if (newSelected != null) {
-                newSelected.setBackgroundResource(R.drawable.bg_card_selected);
+                onStyleItem(newSelected, true);
                 newSelected.setSelected(true);
                 if (hsv != null) {
                     hsv.post(() -> {

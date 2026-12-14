@@ -7,229 +7,370 @@
     android:background="@color/bg_page"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/bg_page"
-        android:minHeight="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_back"
-        app:title="@string/pdf_title"
-        app:titleTextColor="@color/text_primary" />
+    <include layout="@layout/view_tactile_topbar" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Mint-Teal Header Banner -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tile_teal"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="16dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="@null"
+                    app:srcCompat="@drawable/ic_pdf"
+                    app:tint="@color/tile_teal_icon" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/pdf_subtitle"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingExtra="3dp"
-                    android:text="@string/pdf_subtitle"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="20dp">
 
                 <TextView
                     style="@style/SectionTitleText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
                     android:text="@string/custom_ops_label" />
 
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="10dp"
                     android:columnCount="2">
 
                     <CheckBox
                         android:id="@+id/pdf_op_add"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginEnd="6dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
                         android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/plus"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/pdf_op_sub"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
                         android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/minus"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/pdf_op_mul"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginEnd="6dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
                         android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/times"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/pdf_op_div"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/divide"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/pdf_op_blank"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/custom_op_blank"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <CheckBox
                         android:id="@+id/pdf_op_compare"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="46dp"
                         android:layout_columnWeight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/custom_op_compare"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
                 </GridLayout>
 
                 <TextView
                     style="@style/SectionTitleText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="16dp"
                     android:text="@string/custom_range_label" />
 
                 <RadioGroup
                     android:id="@+id/rg_pdf_range"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_pdf_r10"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="10"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_r20"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
                         android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="20"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_r50"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="50"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_r100"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="100"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
                 </RadioGroup>
 
                 <TextView
                     style="@style/SectionTitleText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:text="@string/custom_count_label" />
 
                 <RadioGroup
                     android:id="@+id/rg_pdf_count"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal">
 
                     <RadioButton
                         android:id="@+id/rb_pdf_c30"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
                         android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="30"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_c45"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="45"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_c60"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="60"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <RadioButton
                         android:id="@+id/rb_pdf_c90"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="90"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
                 </RadioGroup>
 
-                <CheckBox
-                    android:id="@+id/cb_pdf_negatives"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/custom_negatives"
-                    android:textColor="@color/text_primary" />
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
 
-                <CheckBox
-                    android:id="@+id/cb_pdf_answers"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/pdf_include_answers"
-                    android:textColor="@color/text_primary" />
+                    <CheckBox
+                        android:id="@+id/cb_pdf_negatives"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_toggle_pill_green"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
+                        android:text="@string/custom_negatives"
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
+                    <CheckBox
+                        android:id="@+id/cb_pdf_answers"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1.3"
+                        android:background="@drawable/bg_toggle_pill_green"
+                        android:button="@null"
+                        android:checked="true"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
+                        android:text="@string/pdf_include_answers"
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_pdf_generate"
                     style="@style/PrimaryButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="@string/pdf_generate_btn"
-                    app:icon="@drawable/ic_pdf"
-                    app:iconGravity="textStart"
-                    app:iconTint="@color/text_on_primary" />
+                    android:layout_height="54dp"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/pdf_generate_btn" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

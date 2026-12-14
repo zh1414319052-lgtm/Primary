@@ -2,6 +2,7 @@ package com.quaap.primary.base.component;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -29,6 +30,7 @@ public class WeeklyTrendChartView extends View {
     private final Paint mBarEmptyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mDotRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mLabelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mValuePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mGridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -50,31 +52,35 @@ public class WeeklyTrendChartView extends View {
 
     private void init(Context context) {
         mBarPaint.setColor(ContextCompat.getColor(context, R.color.colorPrimary));
-        mBarPaint.setAlpha(180);
         mBarPaint.setStyle(Paint.Style.FILL);
 
         mBarEmptyPaint.setColor(ContextCompat.getColor(context, R.color.bg_surface_alt));
         mBarEmptyPaint.setStyle(Paint.Style.FILL);
 
-        mLinePaint.setColor(ContextCompat.getColor(context, R.color.status_correct));
+        mLinePaint.setColor(ContextCompat.getColor(context, R.color.colorAccent));
         mLinePaint.setStyle(Paint.Style.STROKE);
-        mLinePaint.setStrokeWidth(dp(2.5f));
+        mLinePaint.setStrokeWidth(dp(2.8f));
         mLinePaint.setStrokeCap(Paint.Cap.ROUND);
         mLinePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        mDotPaint.setColor(ContextCompat.getColor(context, R.color.status_correct));
+        mDotPaint.setColor(ContextCompat.getColor(context, R.color.colorAccent));
         mDotPaint.setStyle(Paint.Style.FILL);
 
+        mDotRingPaint.setColor(ContextCompat.getColor(context, R.color.bg_surface));
+        mDotRingPaint.setStyle(Paint.Style.STROKE);
+        mDotRingPaint.setStrokeWidth(dp(2.2f));
+
         mLabelPaint.setColor(ContextCompat.getColor(context, R.color.text_secondary));
-        mLabelPaint.setTextSize(sp(11f));
+        mLabelPaint.setTextSize(sp(11.5f));
         mLabelPaint.setTextAlign(Paint.Align.CENTER);
 
         mValuePaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
-        mValuePaint.setTextSize(sp(10f));
+        mValuePaint.setTextSize(sp(10.5f));
         mValuePaint.setTextAlign(Paint.Align.CENTER);
 
         mGridPaint.setColor(ContextCompat.getColor(context, R.color.stroke_subtle));
-        mGridPaint.setStrokeWidth(1f);
+        mGridPaint.setStrokeWidth(dp(1f));
+        mGridPaint.setPathEffect(new DashPathEffect(new float[]{dp(4), dp(4)}, 0));
     }
 
     public void setStats(List<DailyGoalManager.DayStat> stats) {
@@ -152,7 +158,8 @@ public class WeeklyTrendChartView extends View {
                 if (s.accuracyPercent >= 0) {
                     float cx = padLeft + slotW * i + slotW / 2f;
                     float accY = baseY - (s.accuracyPercent / 100f) * chartH;
-                    canvas.drawCircle(cx, accY, dp(4f), mDotPaint);
+                    canvas.drawCircle(cx, accY, dp(4.5f), mDotPaint);
+                    canvas.drawCircle(cx, accY, dp(4.5f), mDotRingPaint);
                 }
             }
         }

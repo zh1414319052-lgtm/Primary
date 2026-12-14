@@ -4,14 +4,13 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_card"
         android:gravity="center_horizontal"
         android:minWidth="200dp"
         android:orientation="vertical"
-        android:paddingStart="32dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="32dp"
-        android:paddingBottom="14dp">
+        android:paddingStart="24dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="4dp">
 
         <GridLayout
             android:layout_width="wrap_content"
@@ -27,12 +26,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
-                android:fontFamily="monospace"
+                android:fontFamily="sans-serif"
                 android:gravity="end"
                 android:minEms="3"
                 android:text="0"
                 android:textColor="@color/text_primary"
-                android:textSize="40sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -41,11 +40,11 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
                 android:layout_marginEnd="10dp"
-                android:fontFamily="monospace"
+                android:fontFamily="sans-serif"
                 android:gravity="end"
                 android:text="+"
                 android:textColor="@color/colorPrimary"
-                android:textSize="36sp"
+                android:textSize="38sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -53,20 +52,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
-                android:fontFamily="monospace"
+                android:fontFamily="sans-serif"
                 android:gravity="end"
                 android:minEms="3"
                 android:text="0"
                 android:textColor="@color/text_primary"
-                android:textSize="40sp"
+                android:textSize="42sp"
                 android:textStyle="bold" />
         </GridLayout>
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="3dp"
+            android:layout_height="3.5dp"
             android:layout_marginTop="8dp"
-            android:background="@color/text_primary" />
+            android:background="@drawable/bg_pill_solid_blue" />
 
         <TextView
             android:id="@+id/txtMathHint"

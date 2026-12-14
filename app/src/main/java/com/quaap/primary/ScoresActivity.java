@@ -24,14 +24,14 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
 import com.quaap.primary.base.CommonBaseActivity;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.component.WeeklyTrendChartView;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
@@ -52,12 +52,19 @@ public class ScoresActivity extends CommonBaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_scores);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        setupToolbarAndInsets(findViewById(R.id.activity_scores), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.activity_scores), getString(R.string.all_scores), true);
 
         subjects = Subjects.getInstance(this);
         mAppdata = AppData.getAppData(this);
         mAppdata.ensureDefaultUser();
+
+        String activeUser = mAppdata.getLastSelectedUser(AppData.DEFAULT_USER_KEY);
+        UserData activeObj = mAppdata.getUser(activeUser);
+        TextView rightPill = findViewById(R.id.topbar_right_pill);
+        if (rightPill != null && activeObj != null) {
+            rightPill.setVisibility(View.VISIBLE);
+            rightPill.setText(AppData.getDisplayName(this, activeUser) + " " + activeObj.getAvatar());
+        }
     }
 
     @Override
@@ -178,12 +185,20 @@ public class ScoresActivity extends CommonBaseActivity {
                 insightCard.addView(speed);
             }
             if (mistakeCount > 0) {
-                MaterialButton reviewBtn = new MaterialButton(this);
+                Button reviewBtn = new Button(this);
                 reviewBtn.setText(getString(R.string.scores_open_mistakes, mistakeCount));
                 reviewBtn.setAllCaps(false);
+                reviewBtn.setTypeface(null, Typeface.BOLD);
+                reviewBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+                reviewBtn.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+                reviewBtn.setBackgroundResource(R.drawable.bg_btn_tactile_coral);
+                reviewBtn.setStateListAnimator(null);
+                reviewBtn.setMinHeight(dp(50));
+                reviewBtn.setPadding(dp(16), dp(10), dp(16), dp(14));
+                TactileMotion.attachPressFeedback(reviewBtn);
                 LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                blp.topMargin = dp(10);
+                blp.topMargin = dp(12);
                 reviewBtn.setLayoutParams(blp);
                 reviewBtn.setOnClickListener(v -> {
                     Intent i = new Intent(this, MistakeNotebookActivity.class);
@@ -224,7 +239,7 @@ public class ScoresActivity extends CommonBaseActivity {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.bg_card);
         int pad = dp(16);
-        card.setPadding(pad, pad, pad, pad);
+        card.setPadding(pad, dp(14), pad, dp(18));
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cardLp.bottomMargin = dp(14);
@@ -249,12 +264,27 @@ public class ScoresActivity extends CommonBaseActivity {
 
         TextView totalBadge = new TextView(this);
         totalBadge.setText(getString(R.string.scores_user_total, user.getTotalPoints()));
-        totalBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        totalBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         totalBadge.setTypeface(null, Typeface.BOLD);
-        totalBadge.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
-        totalBadge.setBackgroundResource(R.drawable.bg_card_alt);
+        totalBadge.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+        totalBadge.setBackgroundResource(R.drawable.bg_pill_solid_blue);
         totalBadge.setPadding(dp(10), dp(4), dp(10), dp(4));
         header.addView(totalBadge);
+
+        if (user.getTodayPoints() > 0) {
+            TextView todayBadge = new TextView(this);
+            todayBadge.setText(getString(R.string.scores_user_today, user.getTodayPoints()));
+            todayBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            todayBadge.setTypeface(null, Typeface.BOLD);
+            todayBadge.setTextColor(ContextCompat.getColor(this, R.color.text_on_primary));
+            todayBadge.setBackgroundResource(R.drawable.bg_pill_orange_3d);
+            todayBadge.setPadding(dp(9), dp(3), dp(9), dp(5));
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            tlp.setMarginStart(dp(6));
+            todayBadge.setLayoutParams(tlp);
+            header.addView(todayBadge);
+        }
 
         card.addView(header);
 

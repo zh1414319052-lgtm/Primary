@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/custom_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,17 +10,9 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/bg_page"
-            android:minHeight="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back"
-            app:title="@string/custom_title"
-            app:titleTextColor="@color/text_primary" />
+        <include layout="@layout/view_tactile_topbar" />
 
-        <!-- Config View -->
+        <!-- Config View with Style B 3D Toggle Blocks -->
         <ScrollView
             android:id="@+id/custom_config_panel"
             android:layout_width="match_parent"
@@ -33,14 +24,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="20dp">
 
                     <TextView
                         style="@style/SectionTitleText"
@@ -51,213 +48,331 @@
                     <GridLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:columnCount="2">
 
                         <CheckBox
                             android:id="@+id/cb_op_add"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginEnd="6dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/plus"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <CheckBox
                             android:id="@+id/cb_op_sub"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/minus"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <CheckBox
                             android:id="@+id/cb_op_mul"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginEnd="6dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/times"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <CheckBox
                             android:id="@+id/cb_op_div"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/divide"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <CheckBox
                             android:id="@+id/cb_op_blank"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/custom_op_blank"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <CheckBox
                             android:id="@+id/cb_op_compare"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_columnWeight="1"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/custom_op_compare"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
                     </GridLayout>
 
                     <TextView
                         style="@style/SectionTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="16dp"
                         android:text="@string/custom_range_label" />
 
                     <RadioGroup
                         android:id="@+id/rg_range"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <RadioButton
                             android:id="@+id/rb_range_10"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="10"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_range_20"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="20"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_range_50"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="50"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_range_100"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="100"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
                     <CheckBox
                         android:id="@+id/cb_negatives"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_toggle_pill_green"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingBottom="3dp"
                         android:text="@string/custom_negatives"
-                        android:textColor="@color/text_primary" />
+                        android:textColor="@color/toggle_pill_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         style="@style/SectionTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="14dp"
                         android:text="@string/custom_count_label" />
 
                     <RadioGroup
                         android:id="@+id/rg_count"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <RadioButton
                             android:id="@+id/rb_count_10"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="10"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_count_20"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="20"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_count_30"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="30"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_count_50"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="50"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
                     <TextView
                         style="@style/SectionTitleText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="14dp"
                         android:text="@string/custom_mode_label" />
 
                     <RadioGroup
                         android:id="@+id/rg_input_mode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <RadioButton
                             android:id="@+id/rb_mode_buttons"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
                             android:checked="true"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/disp_buttons"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <RadioButton
                             android:id="@+id/rb_mode_keyboard"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_toggle_pill"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingBottom="3dp"
                             android:text="@string/disp_input"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/toggle_pill_text"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
                     </RadioGroup>
 
-                    <com.google.android.material.button.MaterialButton
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btn_custom_start"
                         style="@style/PrimaryButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="18dp"
                         android:text="@string/custom_start_btn" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btn_custom_export_pdf"
                         style="@style/SecondaryButton"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/custom_export_pdf"
-                        app:icon="@drawable/ic_pdf"
-                        app:iconGravity="textStart" />
+                        android:layout_height="50dp"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/custom_export_pdf" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -278,23 +393,26 @@
                 android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:id="@+id/custom_progress_txt"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_primary"
-                    android:textSize="14sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
                     android:id="@+id/custom_progress_bar"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="6dp"
-                    android:progressTint="@color/colorAccent" />
+                    android:layout_height="11dp"
+                    android:layout_marginTop="8dp"
+                    android:progressDrawable="@drawable/bg_progress_green" />
             </LinearLayout>
 
             <ScrollView
@@ -306,39 +424,33 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
                     android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/custom_status_txt"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:minHeight="32dp"
-                        android:paddingStart="16dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="4dp"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_card_stage"
                         android:gravity="center"
-                        android:padding="26dp">
+                        android:minHeight="156dp"
+                        android:orientation="vertical"
+                        android:padding="24dp">
+
+                        <View
+                            android:layout_width="56dp"
+                            android:layout_height="5dp"
+                            android:layout_marginBottom="14dp"
+                            android:background="@drawable/bg_pill_solid_blue" />
 
                         <TextView
                             android:id="@+id/custom_question_txt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
+                            android:fontFamily="sans-serif"
                             android:gravity="center"
                             android:textColor="@color/text_primary"
-                            android:textSize="34sp"
+                            android:textSize="38sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -366,13 +478,27 @@
                             android:gravity="center"
                             android:imeOptions="actionDone"
                             android:inputType="numberSigned"
-                            android:minHeight="56dp"
+                            android:minHeight="58dp"
                             android:padding="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text_primary"
                             android:textSize="28sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/custom_status_txt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:minHeight="38dp"
+                        android:paddingStart="16dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="16dp"
+                        android:paddingBottom="8dp"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </ScrollView>
 

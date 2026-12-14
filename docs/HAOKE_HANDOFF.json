@@ -18,7 +18,7 @@
   "formalApplicationId": "com.quaap.primary.haoke",
   "qaApplicationId": "com.quaap.primary.haoke.qa",
   "qaApkFilename": "基础教育练习_0.3.3-haoke.1-qa_测试版.apk",
-  "qaApkSha256": "a8092d4396d9f7f3f4883293765993f94739edaf11f564d361748bccf256aba7",
-  "qaApkSizeBytes": 7566452,
-  "userInstructionSource": "用户上传浩科工具站「基础教育练习 (Primary)」页面截图并指令“优化该软件”，随后明确要求将推荐的9大功能全部加入（未发出正式版指令，按规则默认 QA 阶段交付）"
+  "qaApkSha256": "0b20eeb1c55b6da6e5b09d92c019375466b02f4da2ceeace2d35a002835e3feb",
+  "qaApkSizeBytes": 7495088,
+  "userInstructionSource": "用户上传浩科工具站「基础教育练习 (Primary)」页面截图并指令“优化该软件”→“全给我加入”→“设计界面ui，先生成五个风格我选先”→选定“风格b，不止界面，要连里面的功能界面也要全部跟着重构哦”（未发出正式版指令，按规则默认 QA 阶段交付）"
 }

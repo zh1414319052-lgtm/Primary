@@ -1,47 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#EB7462</color>
-    <color name="colorPrimaryDark">#C94A38</color>
-    <color name="colorAccent">#4ADE80</color>
+    <!-- Style B: Tactile Toy Blocks (Night Companion) -->
+    <color name="colorPrimary">#3B82F6</color>
+    <color name="colorPrimaryDark">#1D4ED8</color>
+    <color name="colorAccent">#22C55E</color>
+    <color name="colorAccentDark">#15803D</color>
 
-    <color name="bg_page">#131720</color>
-    <color name="bg_surface">#1D2432</color>
-    <color name="bg_surface_alt">#263042</color>
-    <color name="bg_selected">#3B2324</color>
+    <color name="bg_page">#0F172A</color>
+    <color name="bg_surface">#1E293B</color>
+    <color name="bg_surface_alt">#263449</color>
+    <color name="bg_selected">#1E3A5F</color>
+    <color name="bg_goal_start">#1E293B</color>
+    <color name="bg_goal_end">#272E3D</color>
 
-    <color name="stroke_subtle">#303C52</color>
-    <color name="stroke_selected">#EB7462</color>
+    <color name="stroke_subtle">#334155</color>
+    <color name="card_lip">#090F1D</color>
+    <color name="stroke_selected">#3B82F6</color>
 
-    <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#A3B1C6</color>
-    <color name="text_muted">#708099</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
     <color name="text_on_primary">#FFFFFF</color>
 
     <color name="status_correct">#4ADE80</color>
-    <color name="status_correct_bg">#183628</color>
-    <color name="status_wrong">#F87171</color>
-    <color name="status_wrong_bg">#3D1F24</color>
-    <color name="status_bonus">#FBBF24</color>
-    <color name="status_bonus_bg">#3B2E16</color>
+    <color name="status_correct_bright">#22C55E</color>
+    <color name="status_correct_bg">#143325</color>
+    <color name="status_correct_border">#22C55E</color>
+    <color name="status_correct_lip">#14532D</color>
 
-    <color name="key_bg">#263042</color>
-    <color name="key_ripple">#3B4861</color>
-    <color name="key_stroke">#3A475F</color>
-    <color name="key_done_bg">#248A5E</color>
-    <color name="key_back_bg">#334056</color>
+    <color name="status_wrong">#F87171</color>
+    <color name="status_wrong_bg">#3B1B24</color>
+    <color name="status_wrong_border">#EF4444</color>
+    <color name="status_wrong_lip">#991B1B</color>
+
+    <color name="status_bonus">#FB923C</color>
+    <color name="status_bonus_bg">#3A2514</color>
+    <color name="status_bonus_border">#F97316</color>
+    <color name="status_bonus_lip">#C2410C</color>
+
+    <!-- Tactile 3D Tool & Category Tiles (Night) -->
+    <color name="tile_coral_bg">#351D26</color>
+    <color name="tile_coral_border">#7F3340</color>
+    <color name="tile_coral_lip">#210E14</color>
+    <color name="tile_coral_icon">#F87171</color>
+
+    <color name="tile_blue_bg">#1A2D4A</color>
+    <color name="tile_blue_border">#2D558B</color>
+    <color name="tile_blue_lip">#0F1D33</color>
+    <color name="tile_blue_icon">#60A5FA</color>
+
+    <color name="tile_amber_bg">#362B16</color>
+    <color name="tile_amber_border">#7A5C22</color>
+    <color name="tile_amber_lip">#221A0B</color>
+    <color name="tile_amber_icon">#FBBF24</color>
+
+    <color name="tile_teal_bg">#163331</color>
+    <color name="tile_teal_border">#256D67</color>
+    <color name="tile_teal_lip">#0C211F</color>
+    <color name="tile_teal_icon">#2DD4BF</color>
+
+    <color name="tile_violet_bg">#292045</color>
+    <color name="tile_violet_border">#5B449C</color>
+    <color name="tile_violet_lip">#18122B</color>
+    <color name="tile_violet_icon">#A78BFA</color>
+
+    <!-- Built-in 3D Toy Keyboard (Night) -->
+    <color name="key_bg">#243247</color>
+    <color name="key_ripple">#364966</color>
+    <color name="key_stroke">#3B4E6B</color>
+    <color name="key_lip">#0B1220</color>
+    <color name="key_done_bg">#22C55E</color>
+    <color name="key_done_lip">#15803D</color>
+    <color name="key_back_bg">#1E3A5F</color>
+    <color name="key_back_stroke">#3B82F6</color>
+    <color name="key_back_lip">#11233B</color>
 
     <color name="group_color_m">#3B82F6</color>
-    <color name="group_color_tm">#8B5CF6</color>
-    <color name="group_color_la">#E05D4B</color>
+    <color name="group_color_tm">#A78BFA</color>
+    <color name="group_color_la">#F87171</color>
     <color name="group_color_sc">#34D399</color>
-    <color name="group_color_mu">#F59E0B</color>
+    <color name="group_color_mu">#FBBF24</color>
     <color name="group_color_ar">#FB923C</color>
 
-    <color name="clock_face">#202838</color>
-    <color name="clock_rim">#CBD5E1</color>
+    <color name="clock_face">#1E293B</color>
+    <color name="clock_rim">#3B82F6</color>
+    <color name="clock_rim_inner">#60A5FA</color>
     <color name="clock_hour_hand">#60A5FA</color>
     <color name="clock_minute_hand">#4ADE80</color>
-    <color name="clock_tick_minor">#52627A</color>
-    <color name="clock_text">#F1F5F9</color>
-    <color name="scratchpad_bg">#EB131720</color>
+    <color name="clock_tick_minor">#475569</color>
+    <color name="clock_text">#F8FAFC</color>
+    <color name="scratchpad_bg">#F00F172A</color>
+    <color name="progress_track">#334155</color>
 </resources>

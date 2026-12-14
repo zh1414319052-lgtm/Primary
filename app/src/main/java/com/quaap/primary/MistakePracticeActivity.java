@@ -18,11 +18,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.quaap.primary.base.CommonBaseActivity;
 import com.quaap.primary.base.component.Keyboard;
 import com.quaap.primary.base.component.ScratchpadHelper;
 import com.quaap.primary.base.component.SoundEffects;
+import com.quaap.primary.base.component.TactileMotion;
 import com.quaap.primary.base.data.AppData;
 import com.quaap.primary.base.data.DailyGoalManager;
 import com.quaap.primary.base.data.MistakeBook;
@@ -65,9 +65,10 @@ public class MistakePracticeActivity extends CommonBaseActivity {
         mSubjects = Subjects.getInstance(this);
         mScratchpad = new ScratchpadHelper(this);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setSubtitle(AppData.getDisplayName(this, username));
-        setupToolbarAndInsets(findViewById(R.id.mistake_practice_root), toolbar, true);
+        setupTactileTopBar(findViewById(R.id.mistake_practice_root), getString(R.string.mistake_practice_title), true);
+        bindTopBarScratchpad(() -> {
+            if (mScratchpad != null) mScratchpad.toggle();
+        });
 
         mQueue = new ArrayList<>(mMistakeBook.listMistakes());
         if (mQueue.isEmpty()) {
@@ -227,11 +228,10 @@ public class MistakePracticeActivity extends CommonBaseActivity {
         ProgressBar pb = findViewById(R.id.mp_progress_bar);
         pb.setProgress(pb.getMax());
         if (mSound != null) mSound.playBaba();
-        new AlertDialog.Builder(this)
+        showTactileDialog(new AlertDialog.Builder(this)
                 .setTitle(R.string.mistake_review_done_title)
                 .setMessage(getString(R.string.mistake_review_done_msg, mCorrectCount, mQueue.size(), mMasteredCount))
                 .setCancelable(false)
-                .setPositiveButton(R.string.back_to_home, (d, w) -> finish())
-                .show();
+                .setPositiveButton(R.string.back_to_home, (d, w) -> finish()));
     }
 }

@@ -139,13 +139,15 @@ public class Keyboard {
             key.setGravity(Gravity.CENTER);
             key.setSingleLine(true);
             key.setIncludeFontPadding(false);
+            key.setPadding(0, 0, 0, dpToPx(3));
             key.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
             key.setTypeface(null, Typeface.BOLD);
+            TactileMotion.attachPressFeedback(key);
 
             if (KEY_BACKSP.equals(k)) {
                 key.setText("\u232B");
                 key.setBackgroundResource(R.drawable.bg_key_back);
-                key.setTextColor(ContextCompat.getColor(mContext, R.color.text_primary));
+                key.setTextColor(ContextCompat.getColor(mContext, R.color.colorPrimary));
                 key.setContentDescription(mContext.getString(R.string.clear_input));
             } else if (KEY_DONE.equals(k)) {
                 key.setText("\u2713");
